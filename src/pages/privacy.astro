@@ -89,11 +89,22 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   <p>
     atlas.smolevich.com is a static site. It sets no cookies of its own and has no accounts or forms.
   </p>
+  <p>
+    The site, not the plugin, counts its visits with a first-party counter. Once per browser tab it
+    records where the visit came from (the referring site and the link's <code>utm_source</code> and
+    <code>utm_medium</code>), the landing page and the page language; Cloudflare adds the country, and
+    the browser family and device type are read from the browser's User-Agent, which itself is not
+    stored. It also records clicks on links to the plugin, to this repository's issues and to other
+    sites (their domain only), together with where the visit in that tab began. It stores no IP
+    address, no cookie and no identifier, so two records cannot be tied to one person. The browser
+    keeps, until the tab is closed, a note that the visit was counted and where it began
+    (<code>sessionStorage</code>).
+  </p>
 
   <h2 id="contact">Contact</h2>
   <p>
     Questions: <a href="https://github.com/Smolevich/pet-project-atlas/issues">open an issue</a> in the
     repository. Source code: <a href="https://github.com/Smolevich/pet-project-atlas">github.com/Smolevich/pet-project-atlas</a>.
   </p>
-  <p>Last updated 1 November 2026.</p>
+  <p>Last updated 2 December 2026.</p>
 </StarlightPage>
