@@ -101,3 +101,8 @@ const ogImage = site ? new URL('/og.png', site).href : null;
 )}
 
 {json && <script type="application/ld+json" set:html={json} />}
+
+<script>
+  // The site's visit counter on every page: src/scripts/site-counter.ts; what it records is on /privacy/.
+  import '../scripts/site-counter';
+</script>
