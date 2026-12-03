@@ -30,3 +30,8 @@ Specifics live in `docs/`. Read the file when its topic comes up, not up front.
   origin sits behind a tunnel, and a public repo is the wrong place to narrow the search.
 - **No secrets in the tree**, including in example configs and drafts.
 - **The checks pass before the commit**, not after the push.
+
+## Rules
+
+- Pages link to ready-made third-party skills and tools instead of our own; promoting our own tooling is not the goal.
+- Numbers on pages come from measurements taken now, not from memory.
