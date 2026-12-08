@@ -130,7 +130,27 @@ test('в папке плагина есть всё, без чего катало
   const words = readme.replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean);
   assert.ok(words.length >= 40, 'README короче 40 слов вне блоков кода — каталог блокирует подачу');
   await readFile(path.join(PLUGIN_DIR, 'LICENSE'), 'utf8');
-  await readFile(path.join(PLUGIN_DIR, 'assets/icon.png'));
+});
+
+test('иконка листинга лежит там, где её ищет каталог Claude', async () => {
+  const manifest = await json(path.join(PLUGIN_DIR, '.claude-plugin/plugin.json'));
+  assert.equal(manifest.icon, './.claude-plugin/icon.png');
+  await readFile(path.join(PLUGIN_DIR, manifest.icon));
+});
+
+test('кроме иконки листинга, картинок и шрифтов в папке плагина нет', async () => {
+  // 0.3.2 (44bb379) каталог Claude отказал: «Images or fonts that can't be checked» на assets/icon.png.
+  const walk = async (dir) => {
+    const out = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await walk(full)));
+      else out.push(path.relative(PLUGIN_DIR, full));
+    }
+    return out;
+  };
+  const media = (await walk(PLUGIN_DIR)).filter((f) => /\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$/i.test(f));
+  assert.deepEqual(media, ['.claude-plugin/icon.png']);
 });
 
 test('страница инструментов ставит скиллы глобально', async () => {
