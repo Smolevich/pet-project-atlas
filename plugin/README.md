@@ -1,7 +1,5 @@
 # LaVioLab Atlas
 
-![LaVioLab Atlas](assets/icon.png)
-
 LaVioLab Atlas helps you get a side project found. It routes a live site through search, AI search,
 content and analytics, and every result links to the page of the [Pet Project Atlas](https://atlas.smolevich.com)
 that explains why it matters. It is made by Stanislav Shupilkin at LaVioLab and is open source under the

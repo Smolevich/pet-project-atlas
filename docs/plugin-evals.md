@@ -1,4 +1,8 @@
-# Evals
+# Plugin evals
+
+The cases live in `plugin/evals/`. This note sits outside the plugin folder on purpose: the Claude
+directory scan reads every file in that folder, and it flagged this text as a download-and-run
+command.
 
 `npm test` proves the plugin is *shaped* right: manifests agree, commands the pages promise
 exist, skills look for third-party audits in every directory an installer uses. None of that

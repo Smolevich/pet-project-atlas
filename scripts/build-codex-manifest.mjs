@@ -20,7 +20,13 @@ const readJson = async (file) => JSON.parse(await readFile(file, 'utf8'));
 export async function codexManifestText() {
   const claude = await readJson(path.join(ROOT, 'plugin/.claude-plugin/plugin.json'));
   const openai = await readJson(path.join(ROOT, 'chatgpt/manifest.json'));
-  return `${JSON.stringify(buildManifest(claude, openai), null, 2)}\n`;
+  const manifest = buildManifest(claude, openai);
+  // Codex reads the plugin folder as is, and the Claude directory blocks any image there except
+  // the listing icon, so Codex points at that icon. The ZIP keeps assets/icon.png: the build copies it.
+  const ui = manifest.extensions['com.openai'].interface;
+  ui.logo = claude.icon;
+  ui.composerIcon = claude.icon;
+  return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
