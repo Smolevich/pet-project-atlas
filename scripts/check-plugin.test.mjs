@@ -132,14 +132,8 @@ test('в папке плагина есть всё, без чего катало
   await readFile(path.join(PLUGIN_DIR, 'LICENSE'), 'utf8');
 });
 
-test('иконка листинга лежит там, где её ищет каталог Claude', async () => {
-  const manifest = await json(path.join(PLUGIN_DIR, '.claude-plugin/plugin.json'));
-  assert.equal(manifest.icon, './.claude-plugin/icon.png');
-  await readFile(path.join(PLUGIN_DIR, manifest.icon));
-});
-
-test('кроме иконки листинга, картинок и шрифтов в папке плагина нет', async () => {
-  // 0.3.2 (44bb379) каталог Claude отказал: «Images or fonts that can't be checked» на assets/icon.png.
+test('в папке плагина нет бинарных картинок и шрифтов', async () => {
+  // 0.3.2 (44bb379) и 0.3.3 (fca8103) каталог Claude отказал: «Images or fonts that can't be checked».
   const walk = async (dir) => {
     const out = [];
     for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -150,7 +144,7 @@ test('кроме иконки листинга, картинок и шрифто
     return out;
   };
   const media = (await walk(PLUGIN_DIR)).filter((f) => /\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$/i.test(f));
-  assert.deepEqual(media, ['.claude-plugin/icon.png']);
+  assert.deepEqual(media, []);
 });
 
 test('страница инструментов ставит скиллы глобально', async () => {
@@ -208,7 +202,3 @@ test('манифест Codex собран из манифеста Claude и ли
   );
 });
 
-test('иконка, на которую ссылается манифест Codex, лежит в папке плагина', async () => {
-  const ui = (await json(CODEX_MANIFEST)).extensions['com.openai'].interface;
-  for (const icon of [ui.logo, ui.composerIcon]) await readFile(path.join(PLUGIN_DIR, icon));
-});

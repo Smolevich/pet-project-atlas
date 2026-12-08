@@ -70,7 +70,8 @@ export async function buildChatgptPlugin(outDir = DEFAULT_OUT) {
   await copyFile(path.join(PLUGIN, 'LICENSE'), path.join(root, 'LICENSE'));
   // Переносимый mcp.json (type streamable-http), а не .mcp.json Claude Code: у того другой type.
   await copyFile(path.join(PLUGIN, 'mcp.json'), path.join(root, 'mcp.json'));
-  await copyFile(path.join(PLUGIN, '.claude-plugin/icon.png'), path.join(root, 'assets/icon.png'));
+  // Иконка живёт вне plugin/: каталог Claude не пропускает картинки в папке плагина.
+  await copyFile(path.join(ROOT, 'assets/plugin-icon.png'), path.join(root, 'assets/icon.png'));
 
   const skills = (await readdir(path.join(PLUGIN, 'skills'), { withFileTypes: true }))
     .filter((e) => e.isDirectory())

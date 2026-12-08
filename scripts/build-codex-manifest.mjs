@@ -21,11 +21,11 @@ export async function codexManifestText() {
   const claude = await readJson(path.join(ROOT, 'plugin/.claude-plugin/plugin.json'));
   const openai = await readJson(path.join(ROOT, 'chatgpt/manifest.json'));
   const manifest = buildManifest(claude, openai);
-  // Codex reads the plugin folder as is, and the Claude directory blocks any image there except
-  // the listing icon, so Codex points at that icon. The ZIP keeps assets/icon.png: the build copies it.
+  // Codex reads plugin/ as is, and the Claude directory rejects any image there
+  // («Images or fonts that can't be checked»), so the Codex listing goes without an icon.
   const ui = manifest.extensions['com.openai'].interface;
-  ui.logo = claude.icon;
-  ui.composerIcon = claude.icon;
+  delete ui.logo;
+  delete ui.composerIcon;
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
