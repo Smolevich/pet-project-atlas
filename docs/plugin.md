@@ -86,7 +86,7 @@ install commands from `start` and the eval docs: the directory scan flags downlo
 
 **Where it is listed.** Version 0.3.0 is published in the public ChatGPT plugin directory (OpenAI
 dashboard, 2026-11-14): https://chatgpt.com/plugins/plugin_asdk_app_6ae7ba73a20c819194ad481a9bf41597.
-The repo is at 0.3.3. The directory serves only what was submitted, so **a new version means a new
+The repo is at 0.3.4. The directory serves only what was submitted, so **a new version means a new
 ZIP submitted through the portal**; merging to `main` changes nothing in ChatGPT. The Claude directory
 has not published the plugin: 0.3.0 was refused there (see above).
 
@@ -110,11 +110,10 @@ ChatGPT overrides. The manifest is generated from the same two sources as the ZI
 npm run build:codex     # → plugin/plugin.json
 ```
 
-`npm test` fails when it has drifted. The icon sits in `plugin/.claude-plugin/icon.png`, set as
-`icon` in the Claude manifest. Since 0.3.3 it is the only image in `plugin/`: the Claude directory
-refused 0.3.2 (44bb379) for an image it could not check (`plugin/assets/icon.png`) and asked for the
-icon at `.claude-plugin/icon.png`. The Codex manifest points at that file; the ZIP build copies it to
-`assets/icon.png` inside the ZIP.
+`npm test` fails when it has drifted. Since 0.3.4 `plugin/` holds no images or fonts at all: the
+Claude directory refused 0.3.2 (44bb379) and 0.3.3 (fca8103) for images it could not check. The
+icon lives in `assets/plugin-icon.png`, outside the plugin; the ZIP build copies it to
+`assets/icon.png` inside the ZIP. The Claude and Codex manifests carry no icon.
 
 ## The MCP server
 
