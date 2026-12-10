@@ -1,8 +1,8 @@
 # Plugin evals
 
-The cases live in `plugin/evals/`. This note sits outside the plugin folder on purpose: the Claude
-directory scan reads every file in that folder, and it flagged this text as a download-and-run
-command.
+The cases live in `plugin-evals/`, outside the plugin folder, and so does this note: the Claude
+directory scan reads every file in `plugin/`, and it refused 0.3.4 because the eval prompts and
+graders name install commands, `curl` and web addresses.
 
 `npm test` proves the plugin is *shaped* right: manifests agree, commands the pages promise
 exist, skills look for third-party audits in every directory an installer uses. None of that
@@ -17,8 +17,9 @@ a bare model would not.
 `plugin eval` is early access, rolled out per organization. How to enable and run it is covered by
 the Claude Code documentation: <https://code.claude.com/docs/en/plugins>. Two points specific to this
 repository: target the `plugin/` folder, not the repository root (pointed at the root, no plugin
-resolves and every case silently scores the baseline), and keep the cases inside the plugin folder,
-since the eval directory must live inside the plugin.
+resolves and every case silently scores the baseline), and copy `plugin-evals/` to `plugin/evals/`
+for the run, since the eval directory must live inside the plugin. `plugin/evals/` is in `.gitignore`,
+so the copy never reaches a commit or the directory.
 
 **Not in CI.** Every run costs model time and hits the network, so this stays a deliberate
 command.

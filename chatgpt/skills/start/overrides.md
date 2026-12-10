@@ -12,6 +12,9 @@ do this week. Use when the user says "nobody finds my project", "where do I star
 reports. If you find yourself fetching `robots.txt` by hand, you have left this skill — stop and ask
 for the report instead.
 
+Atlas pages are named here by their path, such as `indexing/submit-and-verify`. Open one with the
+`get_page` tool of this plugin's `laviolab-atlas` MCP server, and give the reader the link it returns.
+
 <!-- replace: ## 2. Check the audits are installed -->
 ## 2. Get the two audit reports
 
@@ -36,7 +39,7 @@ That is the whole answer when a report is missing. End it there: no questions ab
 "meanwhile" tip, no list, no route. The closing line about tagging links in section 6 belongs to a
 finished run, not to this one.
 
-What each tool is and where it comes from: <https://atlas.smolevich.com/tools/skills/>.
+What each tool is and where it comes from: the atlas page `tools/skills`.
 
 <!-- replace: ## 3. Run them, in this order -->
 ## 3. Read them, in this order

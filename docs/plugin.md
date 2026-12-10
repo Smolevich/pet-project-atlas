@@ -46,7 +46,7 @@ class of breakage arrives — quietly, between two of your commits.
 ## Behaviour
 
 Structure is tested; behaviour is not, and the two fail differently. Three cases sit under
-`plugin/evals/`, each one written from a failure that already happened: `/laviolab-atlas:start`
+`plugin-evals/`, each one written from a failure that already happened: `/laviolab-atlas:start`
 inventing its own checks when the audits are missing, ordering findings by score instead of by
 rung, and `/laviolab-atlas:report` demanding a Cloud project and a token for numbers the author
 could export in a minute.
@@ -82,11 +82,15 @@ audits; `report` hands back the weekly block as markdown instead of appending it
 pre-approve only `Read` in `allowed-tools`: the Claude directory accepts entries beyond Read, Grep,
 Glob and LS only from Verified organizations, and 0.3.0 was refused for `Skill`, `Write` and
 `WebFetch`. 0.3.2 adds `privacyPolicyUrl` to the Claude manifest and drops ready-to-paste
-install commands from `start` and the eval docs: the directory scan flags download-and-run commands. The OpenAI plugin guidelines forbid collecting credentials.
+install commands from `start` and the eval docs: the directory scan flags download-and-run commands.
+0.3.5 goes further after the scan refused 0.3.4 for commands and web addresses: no file in `plugin/`
+besides the manifests and the MCP config carries a URL or a command. The skills name atlas pages by
+path (`indexing/submit-and-verify`) and get the link from the MCP server's `get_page`; the README
+describes the plugin without install lines; the evals moved to `plugin-evals/`. A test holds all three. The OpenAI plugin guidelines forbid collecting credentials.
 
 **Where it is listed.** Version 0.3.0 is published in the public ChatGPT plugin directory (OpenAI
 dashboard, 2026-11-14): https://chatgpt.com/plugins/plugin_asdk_app_6ae7ba73a20c819194ad481a9bf41597.
-The repo is at 0.3.4. The directory serves only what was submitted, so **a new version means a new
+The repo is at 0.3.5. The directory serves only what was submitted, so **a new version means a new
 ZIP submitted through the portal**; merging to `main` changes nothing in ChatGPT. The Claude directory
 has not published the plugin: 0.3.0 was refused there (see above).
 
