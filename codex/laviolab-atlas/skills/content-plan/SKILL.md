@@ -57,9 +57,9 @@ as a candidate cluster and mark it clearly as unvalidated.
 different pages: "X pricing" and "what is X" cannot share a page without one of them losing.
 
 Then test each candidate grouping. Search two queries from the same candidate cluster and compare the
-top URLs:
+top addresses:
 
-- Mostly the same URLs → one cluster.
+- Mostly the same addresses → one cluster.
 - Different page types — a tool, a listicle, a product page → different clusters.
 
 Record what page type already ranks. An essay does not take a slot held by comparisons. The results
@@ -86,14 +86,14 @@ Two overrides move a row up, and both need to be written into the reason column:
 
 Write markdown, nothing else, so the author can commit it next to the pages.
 
-**Table one — the cluster map.** One row per cluster, exactly one owning URL. This table is what stops
+**Table one — the cluster map.** One row per cluster, exactly one owning page. This table is what stops
 next month's article from claiming a query that already has an owner.
 
-| Cluster | Primary query | Other phrasings | Intent | Page type that ranks | Owning URL | Status |
+| Cluster | Primary query | Other phrasings | Intent | Page type that ranks | Owning page | Status |
 |---|---|---|---|---|---|---|
 
-`Status` is one of: `to write`, `exists`, `rewrite title`, `merge`. Every row has exactly one URL. If
-the page does not exist yet, the URL is the planned path, and `Status` is `to write`.
+`Status` is one of: `to write`, `exists`, `rewrite title`, `merge`. Every row has exactly one address. If
+the page does not exist yet, the address is the planned path, and `Status` is `to write`.
 
 **Table two — the writing queue.** Ordered, with the reason for the position spelled out.
 
@@ -139,5 +139,5 @@ under each one: the atlas page `content/page-templates`.
 - **Do not invent search volumes, impressions or positions.** Every number in the output traces to a
   row of the export. No export means no numbers, and that is an acceptable plan.
 - **Do not write the pages.** This skill stops at titles and empty headings.
-- One cluster, one URL. A cluster with two owners is the bug this whole procedure exists to prevent.
+- One cluster, one address. A cluster with two owners is the bug this whole procedure exists to prevent.
 - A plan kept in the author's head is not a plan. The output is a file.

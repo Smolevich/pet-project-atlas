@@ -217,11 +217,15 @@ test('в текстах плагина нет того, что каталог Cl
     [/\$[A-Z_]{2,}|\$\{/, 'переменная'],
     [/\b(token|password|credential\w*|api key|secret)s?\b/i, 'учётные данные'],
     [/\b(hooks?|agents?|settings)\b/i, 'хуки, агенты, настройки'],
-    [/~\/\.|\.claude\b|CLAUDE\.md|AGENTS\.md|\.mcp\.json|plugin\.json|SessionStart|--[a-z]+[A-Z]/, 'файл настроек или опция'],
+    [/~\/\.|\.claude\b|CLAUDE\.md|AGENTS\.md|\.mcp\.json|plugin\.json|SessionStart|--[a-z]+[A-Z]/, 'файл настроек или опция'],    // 0.3.6 (9373b11): README — за allowed-tools, permission и session; манифест и .mcp.json — за ссылки,
+    // потому что слово «URL» в тексте называет поле url.
+    [/\bURLs?\b|\bhomepage\b/i, 'имя поля-ссылки'],
+    [/allowed-tools|\bpermissions?\b|\bsessions?\b|\blog ?in\b|\bconfig\w*/i, 'опция или вход'],
   ];
   for (const file of await pluginFiles()) {
     if (LINK_FILES.has(file) || file === 'LICENSE') continue;
-    const text = await readFile(path.join(PLUGIN_DIR, file), 'utf8');
+    // Frontmatter скилла каталог читает как метаданные: allowed-tools там обязателен.
+    const text = (await readFile(path.join(PLUGIN_DIR, file), 'utf8')).replace(/^---\n[\s\S]*?\n---\n/, '');
     for (const [pattern, what] of forbidden) {
       const hit = pattern.exec(text);
       assert.equal(hit, null, `plugin/${file}: «${hit?.[0]}» (${what}) — каталог Claude отклонит версию`);

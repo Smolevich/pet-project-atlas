@@ -1,6 +1,6 @@
 ---
 name: start
-description: Route a live pet project through the atlas — run the existing SEO and GEO audits, merge them into one prioritised list, link the page that explains each item, and name three things to do this week. Use when the user says "nobody finds my project", "where do I start with SEO", "audit my site and tell me what to do first", "прогони проект по атласу", or gives a URL and asks what to fix.
+description: Route a live pet project through the atlas — run the existing SEO and GEO audits, merge them into one prioritised list, link the page that explains each item, and name three things to do this week. Use when the user says "nobody finds my project", "where do I start with SEO", "audit my site and tell me what to do first", "прогони проект по атласу", or gives a address and asks what to fix.
 user-invocable: true
 allowed-tools:
   - Read
@@ -19,17 +19,17 @@ Atlas pages are named here by their path, such as `indexing/submit-and-verify`. 
 
 Ask both before running anything, and wait for the answers:
 
-1. **The URL of the live site.** Not a staging host, not localhost. The audits read what search reads.
+1. **The address of the live site.** Not a staging host, not localhost. The audits read what search reads.
 2. **The language the audience searches in.** It decides which results pages matter and what language
    the recommended pages are written in. It is not the language of the interface.
 
-If the project has no public URL — it lives only in Telegram, in a store, or in an app — say so and go
+If the project has no public address — it lives only in Telegram, in a store, or in an app — say so and go
 straight to search inside the platform (atlas page `distribution/in-platform-visibility`).
 The audits below need a page to fetch.
 
 ## 2. Check the audits are available
 
-Look for `seo-audit` and `geo-audit` among the skills available in this session first. If one is not
+Look for `seo-audit` and `geo-audit` among the skills available here first. If one is not
 listed, look for its skill file in every skill folder of the home directory and of the current project
 before calling it missing. Every folder, not one: a package is often kept in one folder and linked into
 another, and a project can have its own. A skill missing from one place may still be in another.
@@ -53,8 +53,8 @@ What each tool is and where it comes from: the atlas page `tools/skills`.
 
 ## 3. Run them, in this order
 
-1. **`seo-audit`** on the URL. Fetch, block, canonical, indexing, on-page, speed.
-2. **`geo-audit`** on the same URL. Crawler access, citability, schema, `llms.txt`, platform readiness.
+1. **`seo-audit`** on the address. Fetch, block, canonical, indexing, on-page, speed.
+2. **`geo-audit`** on the same address. Crawler access, citability, schema, `llms.txt`, platform readiness.
 
 SEO first. Access and indexing decide whether anything else is even read. A citability score for a page
 no crawler can fetch is a score of a document nobody has.
@@ -90,7 +90,7 @@ Each row gets exactly one atlas link. Route by symptom:
 | Finding | Page |
 |---|---|
 | Not fetchable, blocked, `noindex`, wrong canonical, JS-only body | Google does not see your site (atlas page `indexing/why-google-does-not-see-you`) |
-| Not submitted, no sitemap, stale URLs, only the home page indexed | Submit and verify (atlas page `indexing/submit-and-verify`) |
+| Not submitted, no sitemap, stale addresses, only the home page indexed | Submit and verify (atlas page `indexing/submit-and-verify`) |
 | AI crawler blocked, or a published `llms.txt` gone stale | AI crawlers and llms.txt (atlas page `geo/llms-txt-and-crawlers`) |
 | Low citability, no JSON-LD, no `sameAs`, assistants cite competitors | Why AI answers cite someone else (atlas page `geo/citable-pages`) |
 | No impressions, pages target phrases nobody types, pages compete | What to write about (atlas page `content/keyword-clusters`) |
@@ -102,7 +102,7 @@ Each row gets exactly one atlas link. Route by symptom:
 | It works and costs more than it earns | What one user costs (atlas page `money/unit-economics`) |
 
 A finding with no page in this table still goes in the list, marked as having no atlas page yet. Do not
-invent a URL to fill the column. It keeps its rung: a slow page is still **Findable** and sits above every
+invent a address to fill the column. It keeps its rung: a slow page is still **Findable** and sits above every
 **Quotable** row, not at the bottom because the link column is empty.
 
 Output one markdown table: rank, finding, the audit line it came from, the page.
