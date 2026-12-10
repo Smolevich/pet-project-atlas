@@ -8,28 +8,27 @@ matters. It is made by Stanislav Shupilkin at LaVioLab and is open source under 
 
 | Command | What it does |
 |---|---|
-| `/laviolab-atlas:start` | Asks for your site URL and audience language, runs the third-party `seo-audit` and `geo-audit` skills, merges their findings into one list ordered by what blocks what, and names three things to do this week. |
+| `/laviolab-atlas:start` | Asks for your site address and audience language, runs the third-party `seo-audit` and `geo-audit` skills, merges their findings into one list ordered by what blocks what, and names three things to do this week. |
 | `/laviolab-atlas:content-plan` | Turns a project description and an optional Search Console export into query clusters, one page per cluster, queued by money. |
 | `/laviolab-atlas:report` | The weekly slice: six numbers from Search Console and your own product data, the delta against the previous period, three conclusions and one action. |
 
 ## What it runs and where it connects
 
 The plugin contains instructions (skills) and one remote, read-only MCP server. It ships no scripts
-and no binaries. The skills run on your machine, in your Claude Code session, and only when you
-run a command.
+and no binaries. The skills run on your machine and only when you run a command.
 
-**MCP server** `laviolab-atlas`, run by LaVioLab on the atlas site (Streamable HTTP, no login). Its
+**MCP server** `laviolab-atlas`, run by LaVioLab on the atlas site (Streamable HTTP, no account needed). Its
 four tools only read the published atlas: `search_playbook` returns matching sections with a short
 quote and a link, `get_page` returns one page in full, `list_sections` lists the route, and
 `checklist` returns the checklist items for a topic such as robots.txt or llms.txt. It receives the
-words of your question and nothing else from your session, and it never reads your site.
+words of your question and nothing else, and it never reads your site.
 
-The skills pre-approve only `Read` in `allowed-tools`. Everything else they use (calling the audit
-skills in `start`, fetching a public page in `content-plan`, writing a file in `content-plan` and
-`report`) goes through Claude Code's usual permission prompt, so you approve each one.
+The skills only read without asking. Everything else they do (calling the audit skills in `start`,
+reading a public page in `content-plan`, writing a file in `content-plan` and `report`) waits for
+you to approve it, one step at a time.
 
 - **`start`** looks for `seo-audit` and `geo-audit` among your skills, looking in the skill folders
-  of your home directory and of the current project, and runs them on the URL you give it.
+  of your home directory and of the current project, and runs them on the address you give it.
   **It never adds anything to your machine.** If an audit is missing, it names the package and its
   maintainer, asks you to review the source, and stops; you decide whether to add third-party code.
   Those audits are maintained by other people (`marketingskills` by coreyhaines31, `geo-seo-claude` by
@@ -38,7 +37,7 @@ skills in `start`, fetching a public page in `content-plan`, writing a file in `
   name. It writes the plan as a markdown file in your project, so you can commit it next to the pages.
 - **`report`** works only from files you export and hand it: the Search Console Performance export
   with a comparison, the Page indexing totals for submitted pages, and your product's own export. It
-  does not connect to Google, does not drive a browser and never asks for login details. It
+  does not connect to Google, does not drive a browser and never asks you to sign in to anything. It
   appends the weekly block to a history file you name.
 
 ## Data and privacy

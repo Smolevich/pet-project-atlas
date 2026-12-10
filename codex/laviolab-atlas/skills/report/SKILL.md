@@ -19,8 +19,8 @@ skill reads them. It does not connect to Google, does not drive a browser and ru
 
 ## Prerequisites — check all of these first, and stop on the first one missing
 
-**Never ask for login details of any kind, and do not use them if the author pastes them.** Tell them
-to remove them and to hand over the export instead.
+**Never ask for anything that signs in to an account, and do not use it if the author pastes it.** Tell
+them to remove it and to hand over the export instead.
 
 Say exactly which input is missing and how to get it. **Do not continue with a partial report** unless
 the author says to go ahead with what is there; then label it partial.
@@ -30,7 +30,7 @@ the author says to go ahead with what is there; then label it partial.
    Compare → the current window against the previous one → Export → CSV. That gives a ZIP of
    tables; ask for the unpacked CSV files. You need `Queries.csv` and `Dates.csv`; `Filters.csv`
    confirms the property and the date range.
-3. **The submitted-URL count and the indexed count.** Indexing → Pages, switch the filter from
+3. **The submitted-page count and the indexed count.** Indexing → Pages, switch the filter from
    "All known pages" to "All submitted pages", then either export it or read the two totals, indexed
    and not indexed, off the screen.
 4. **The product's own export for signups, activation and repeat use** — a CSV from their database or a
@@ -61,7 +61,7 @@ the impressions-weighted mean of the daily position; say that it is computed, no
 The distinct query count is the number of rows in `Queries` with impressions in the window. The UI
 export stops at 1,000 rows: if the table has 1,000, report the count as "1,000 or more".
 
-**Metric 3** — indexed submitted URLs divided by all submitted URLs, from step 3 of the prerequisites.
+**Metric 3** — indexed submitted pages divided by all submitted pages, from step 3 of the prerequisites.
 If the export has the daily chart, take the value at the end of each window for the delta.
 
 **Metrics 4 to 6** — from the product export. Prefer the product's own database to GA4 where both
@@ -77,14 +77,14 @@ Report each one with its delta against the previous period, and never one withou
 |---|---|---|---|
 | 1 | Impressions, plus the count of distinct queries | Performance export | Whether search considers you an answer to anything at all |
 | 2 | Clicks and average position, together | Performance export | Ranking problem or packaging problem |
-| 3 | Share of submitted URLs actually indexed | Page indexing, submitted pages | How much of the writing is eligible to rank |
+| 3 | Share of submitted pages actually indexed | Page indexing, submitted pages | How much of the writing is eligible to rank |
 | 4 | Signups, the author's own accounts subtracted | Product export or GA4 | Whether the traffic contains anyone who wants the thing |
 | 5 | Activation — the share reaching the one named action | Product export | Whether they got the thing at all |
 | 6 | Repeat use on a later day, cohorted by week of first contact | Product export | Whether this is a product or a demo |
 
 Rules that change the answer:
 
-- **Metric 3.** Denominator is submitted URLs. A page count on its own is fiction.
+- **Metric 3.** Denominator is submitted pages. A page count on its own is fiction.
 - **Metric 4.** Subtract internal ids before aggregating, not after. Count people, not events.
 - **Metric 5.** Account created is not activation, and neither is pressing start.
 - **Metric 6.** Cohort it. Pooling everyone lets new arrivals hide retention that is falling.

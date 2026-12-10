@@ -68,7 +68,7 @@ test('frontmatter каждого скилла — валидный YAML с name 
 test('report в ChatGPT не просит токен и не ходит в Google', async () => {
   const text = await skillText('report');
   assert.doesNotMatch(text, /gcloud|googleapis\.com|Bearer/);
-  assert.match(text, /Never ask for login details of any kind/);
+  assert.match(text, /Never ask for anything that signs in to an account/);
 });
 
 test('start в ChatGPT не ищет аудиты по локальным путям и ничего не ставит сам', async () => {
