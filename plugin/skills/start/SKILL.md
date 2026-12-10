@@ -13,7 +13,7 @@ output against the atlas route. Every finding below comes from `seo-audit` or `g
 yourself fetching `robots.txt` by hand, you have left this skill — stop and call the audit instead.
 
 Atlas pages are named here by their path, such as `indexing/submit-and-verify`. Open one with the
-`get_page` tool of this plugin's `laviolab-atlas` MCP server, and give the reader the link it returns.
+`get_page` tool that comes with this plugin, and give the reader the link it returns.
 
 ## 1. Ask two questions
 

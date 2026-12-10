@@ -12,7 +12,7 @@ Implements the method on the atlas page `content/keyword-clusters`. Read that pa
 reasoning. This file is the procedure.
 
 Atlas pages are named here by their path, such as `indexing/submit-and-verify`. Open one with the
-`get_page` tool of this plugin's `laviolab-atlas` MCP server, and give the reader the link it returns.
+`get_page` tool that comes with this plugin, and give the reader the link it returns.
 
 The working unit is a **cluster**: the phrasings one page can satisfy without splitting its answer.
 Not a keyword, not a topic. A page per keyword produces thin pages that compete with each other.

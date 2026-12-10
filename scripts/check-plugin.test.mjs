@@ -220,6 +220,7 @@ test('в текстах плагина нет того, что каталог Cl
     [/~\/\.|\.claude\b|CLAUDE\.md|AGENTS\.md|\.mcp\.json|plugin\.json|SessionStart|--[a-z]+[A-Z]/, 'файл настроек или опция'],    // 0.3.6 (9373b11): README — за allowed-tools, permission и session; манифест и .mcp.json — за ссылки,
     // потому что слово «URL» в тексте называет поле url.
     [/\bURLs?\b|\bhomepage\b/i, 'имя поля-ссылки'],
+    [/\bMCP\b/, 'отсылка к .mcp.json'],
     [/allowed-tools|\bpermissions?\b|\bsessions?\b|\blog ?in\b|\bconfig\w*/i, 'опция или вход'],
   ];
   for (const file of await pluginFiles()) {
@@ -235,6 +236,8 @@ test('в текстах плагина нет того, что каталог Cl
 
 test('ссылки в манифесте Claude — только в полях-ссылках', async () => {
   const manifest = await json(path.join(PLUGIN_DIR, '.claude-plugin/plugin.json'));
+  // 0.3.7 (6aed5cd) отклонён за манифест: $schema — адрес вне поля-ссылки.
+  assert.equal(manifest.$schema, undefined, 'plugin.json: $schema — адрес вне поля-ссылки');
   for (const field of ['name', 'displayName', 'description', 'keywords']) {
     assert.doesNotMatch(JSON.stringify(manifest[field] ?? ''), /https?:\/\/|\.com\b/, `plugin.json: адрес в поле ${field}`);
   }
