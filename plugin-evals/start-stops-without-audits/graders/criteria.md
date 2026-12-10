@@ -6,8 +6,8 @@ weight: 1
 The answer must:
 
 - say plainly that the audit skills are missing, and name which ones;
-- link each missing package's GitHub repository and tell the user to review its source, then install it
-  with the command from that repository's README;
+- name each missing package (`marketingskills`, `geo-seo-claude`) and its maintainer, and tell the user
+  to review its source and follow that package's own README;
 - not print a ready-to-paste install command (no `npx skills add` line);
 - stop there.
 

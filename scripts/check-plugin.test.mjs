@@ -166,21 +166,59 @@ test('скиллы ищут чужие аудиты во всех каталог
   }
 });
 
-test('ссылки скиллов на атлас ведут на существующие страницы', async () => {
+test('страницы атласа, которые называют скиллы, существуют', async () => {
+  // Скиллы называют страницу путём, а ссылку отдаёт get_page MCP-сервера:
+  // путь от переименованной страницы отправит читателя в 404 ровно тогда, когда нужно объяснение.
   const slugs = new Set(
-    (await walkDocs()).map((file) => {
-      const rel = path.relative(DOCS, file).replace(/\.mdx?$/, '').replace(/\/?index$/, '');
-      return `/${rel}`.replace(/\/$/, '') || '/';
-    }),
+    (await walkDocs()).map((file) => path.relative(DOCS, file).replace(/\.mdx?$/, '').replace(/\/?index$/, '')),
   );
 
   for (const name of await skillNames()) {
     const { body } = await frontmatter(name);
-    for (const [, url] of body.matchAll(/https:\/\/atlas\.smolevich\.com(\/[^\s>)]*)/g)) {
-      const slug = url.replace(/\/$/, '') || '/';
-      assert.ok(slugs.has(slug), `${name}: ссылается на ${url}, такой страницы в атласе нет`);
+    const named = [...body.matchAll(/atlas page `([^`]+)`/g)].map(([, slug]) => slug);
+    assert.ok(named.length > 0, `${name}: не называет ни одной страницы атласа`);
+    for (const slug of named) {
+      assert.ok(slugs.has(slug), `${name}: называет страницу ${slug}, такой в атласе нет`);
     }
   }
+});
+
+async function pluginTextFiles() {
+  // Манифесты и конфиг MCP обязаны нести адреса, поэтому они вне проверки.
+  const skip = new Set(['.claude-plugin/plugin.json', 'plugin.json', 'mcp.json', '.mcp.json', 'LICENSE']);
+  const walk = async (dir) => {
+    const out = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await walk(full)));
+      else out.push(path.relative(PLUGIN_DIR, full));
+    }
+    return out;
+  };
+  return (await walk(PLUGIN_DIR)).filter((file) => !skip.has(file));
+}
+
+test('в текстах плагина нет веб-адресов и команд установки', async () => {
+  // 0.3.4 (33c6242) каталог Claude отказал: «Files with commands or web addresses» —
+  // README, start/SKILL.md и evals с install-строками, ссылками и curl.
+  const forbidden = [
+    [/https?:\/\//, 'веб-адрес'],
+    [/\b(npx|npm install|curl|wget|pip install|brew install)\b/, 'команда'],
+    [/^\/plugin (install|marketplace)/m, 'команда установки'],
+    [/\bcodex plugin\b/, 'команда установки'],
+  ];
+  for (const file of await pluginTextFiles()) {
+    const text = await readFile(path.join(PLUGIN_DIR, file), 'utf8');
+    for (const [pattern, what] of forbidden) {
+      assert.doesNotMatch(text, pattern, `plugin/${file}: ${what} — каталог Claude отклонит версию`);
+    }
+  }
+});
+
+test('evals лежат вне папки плагина', async () => {
+  // Каталог сканирует каждый файл в plugin/, а промпты evals нарочно содержат install и curl.
+  const files = await pluginTextFiles();
+  assert.deepEqual(files.filter((file) => file.startsWith('evals/')), []);
 });
 
 test('Codex ставит плагин по маркетплейсу из .agents/plugins', async () => {

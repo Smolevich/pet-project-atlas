@@ -8,8 +8,11 @@ allowed-tools:
 
 # /laviolab-atlas:content-plan
 
-Implements the method on <https://atlas.smolevich.com/content/keyword-clusters/>. Read that page if you
-need the reasoning. This file is the procedure.
+Implements the method on the atlas page `content/keyword-clusters`. Read that page if you need the
+reasoning. This file is the procedure.
+
+Atlas pages are named here by their path, such as `indexing/submit-and-verify`. Open one with the
+`get_page` tool of this plugin's `laviolab-atlas` MCP server, and give the reader the link it returns.
 
 The working unit is a **cluster**: the phrasings one page can satisfy without splitting its answer.
 Not a keyword, not a topic. A page per keyword produces thin pages that compete with each other.
@@ -129,7 +132,7 @@ Russian:
 ```
 
 The headings are matched literally by the linter — no extra words, no rephrasing, no emoji. What goes
-under each one: <https://atlas.smolevich.com/content/page-templates/>.
+under each one: the atlas page `content/page-templates`.
 
 ## Rules
 

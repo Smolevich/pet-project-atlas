@@ -9,7 +9,9 @@ dist/
 docs/superpowers/
 
 # Прогоны claude plugin eval: дорогие, локальные, в репо не нужны.
-plugin/evals/results/
+plugin-evals/results/
+# Evals are copied into plugin/ only to run them: the Claude directory scans every file there.
+plugin/evals/
 
 # ZIP плагина для ChatGPT собирается из plugin/ и chatgpt/, в репо не хранится.
 dist-chatgpt/

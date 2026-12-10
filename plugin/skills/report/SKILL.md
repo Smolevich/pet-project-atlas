@@ -8,10 +8,13 @@ allowed-tools:
 
 # /laviolab-atlas:report
 
-Collects the six numbers defined on <https://atlas.smolevich.com/analytics/what-to-measure/>, compares
-them with the previous period, and ends with three conclusions and one action.
+Collects the six numbers defined on the atlas page `analytics/what-to-measure`, compares them with the
+previous period, and ends with three conclusions and one action.
 
-**This skill works only from files.** The author downloads the exports and hands over the paths; the
+Atlas pages are named here by their path, such as `indexing/submit-and-verify`. Open one with the
+`get_page` tool of this plugin's `laviolab-atlas` MCP server, and give the reader the link it returns.
+
+**This skill works only from files.** The author exports the reports and hands over the paths; the
 skill reads them. It does not connect to Google, does not drive a browser and runs no commands.
 
 ## Prerequisites — check all of these first, and stop on the first one missing
@@ -120,7 +123,7 @@ Common readings:
 - Impressions up, clicks flat, position decent → title and snippet, not the body.
 - Impressions flat, queries flat → nothing new was found; that is a content plan problem, so run
   `/laviolab-atlas:content-plan`.
-- Index share falling → go to <https://atlas.smolevich.com/indexing/submit-and-verify/>.
+- Index share falling → the atlas page `indexing/submit-and-verify`.
 - Signups up, activation flat → the first screen, not the traffic.
 
 ## Append to the series
