@@ -5,7 +5,7 @@ Collects the six numbers defined on the atlas page `analytics/what-to-measure`, 
 previous period, and ends with three conclusions and one action.
 
 Atlas pages are named here by their path, such as `indexing/submit-and-verify`. Open one with the
-`get_page` tool of this plugin's `laviolab-atlas` MCP server, and give the reader the link it returns.
+`get_page` tool that comes with this plugin, and give the reader the link it returns.
 
 **This skill works only from files.** The author downloads the exports and uploads them here. It has
 no access to their Google account and never asks for one.

@@ -14,10 +14,10 @@ matters. It is made by Stanislav Shupilkin at LaVioLab and is open source under 
 
 ## What it runs and where it connects
 
-The plugin contains instructions (skills) and one remote, read-only MCP server. It ships no scripts
+The plugin contains instructions (skills) and one remote, read-only tool server. It ships no scripts
 and no binaries. The skills run on your machine and only when you run a command.
 
-**MCP server** `laviolab-atlas`, run by LaVioLab on the atlas site (Streamable HTTP, no account needed). Its
+**Tool server** `laviolab-atlas`, run by LaVioLab on the atlas site (Streamable HTTP, no account needed). Its
 four tools only read the published atlas: `search_playbook` returns matching sections with a short
 quote and a link, `get_page` returns one page in full, `list_sections` lists the route, and
 `checklist` returns the checklist items for a topic such as robots.txt or llms.txt. It receives the
@@ -42,7 +42,7 @@ you to approve it, one step at a time.
 
 ## Data and privacy
 
-LaVioLab Atlas collects nothing. It has no telemetry and no analytics. The MCP server gets only the
+LaVioLab Atlas collects nothing. It has no telemetry and no analytics. The tool server gets only the
 arguments of a tool call, such as the words of a search, answers from the published atlas and stores
 nothing; the web server in front of it keeps the usual access log (address, time, path, never the
 request body). The rest of the network traffic is what is listed above: the sites you ask it to check.
