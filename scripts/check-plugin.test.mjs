@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CODEX_MANIFEST, codexManifestText } from './build-codex-manifest.mjs';
+import { CODEX_DIR, codexFiles } from './build-codex-manifest.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MARKETPLACE = path.join(ROOT, '.claude-plugin/marketplace.json');
@@ -183,9 +183,7 @@ test('страницы атласа, которые называют скилл�
   }
 });
 
-async function pluginTextFiles() {
-  // Манифесты и конфиг MCP обязаны нести адреса, поэтому они вне проверки.
-  const skip = new Set(['.claude-plugin/plugin.json', 'plugin.json', 'mcp.json', '.mcp.json', 'LICENSE']);
+async function pluginFiles() {
   const walk = async (dir) => {
     const out = [];
     for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -195,31 +193,49 @@ async function pluginTextFiles() {
     }
     return out;
   };
-  return (await walk(PLUGIN_DIR)).filter((file) => !skip.has(file));
+  return walk(PLUGIN_DIR);
 }
 
-test('в текстах плагина нет веб-адресов и команд установки', async () => {
-  // 0.3.4 (33c6242) каталог Claude отказал: «Files with commands or web addresses» —
-  // README, start/SKILL.md и evals с install-строками, ссылками и curl.
+// Ссылки каталог Claude пропускает только в полях-ссылках этих двух файлов.
+const LINK_FILES = new Set(['.claude-plugin/plugin.json', '.mcp.json']);
+
+test('в папке плагина только то, что читает Claude Code', async () => {
+  // 0.3.5 (b9338e4): mcp.json и plugin.json для Codex в корне plugin/ каталог счёл файлами с адресами.
+  const allowed = /^(\.claude-plugin\/plugin\.json|\.mcp\.json|README\.md|LICENSE|skills\/[a-z-]+\/SKILL\.md)$/;
+  assert.deepEqual((await pluginFiles()).filter((file) => !allowed.test(file)), []);
+});
+
+test('в текстах плагина нет того, что каталог Claude считает командами и адресами', async () => {
+  // Каталог сверяет слова: 0.3.4 (33c6242) отклонён за install-строки, ссылки и curl,
+  // 0.3.5 (b9338e4) — за hooks, agents, token, пути ~/.claude и ~/.agents. Список — из отказа.
   const forbidden = [
-    [/https?:\/\//, 'веб-адрес'],
-    [/\b(npx|npm install|curl|wget|pip install|brew install)\b/, 'команда'],
-    [/^\/plugin (install|marketplace)/m, 'команда установки'],
-    [/\bcodex plugin\b/, 'команда установки'],
+    [/https?:\/\/|www\./i, 'веб-адрес'],
+    [/\b[a-z0-9-]+\.(com|org|net|io|dev|ai|app|co|md)\b(?!`)/i, 'голый домен'],
+    [/\S+@\S+\.\w+/, 'почтовый адрес'],
+    [/\b(npm|npx|pip|brew|curl|wget|yarn|pnpm|git clone)\b/i, 'менеджер пакетов или загрузчик'],
+    [/\b(install\w*|download\w*)\b/i, 'установка или загрузка'],
+    [/\$[A-Z_]{2,}|\$\{/, 'переменная'],
+    [/\b(token|password|credential\w*|api key|secret)s?\b/i, 'учётные данные'],
+    [/\b(hooks?|agents?|settings)\b/i, 'хуки, агенты, настройки'],
+    [/~\/\.|\.claude\b|CLAUDE\.md|AGENTS\.md|\.mcp\.json|plugin\.json|SessionStart|--[a-z]+[A-Z]/, 'файл настроек или опция'],
   ];
-  for (const file of await pluginTextFiles()) {
+  for (const file of await pluginFiles()) {
+    if (LINK_FILES.has(file) || file === 'LICENSE') continue;
     const text = await readFile(path.join(PLUGIN_DIR, file), 'utf8');
     for (const [pattern, what] of forbidden) {
-      assert.doesNotMatch(text, pattern, `plugin/${file}: ${what} — каталог Claude отклонит версию`);
+      const hit = pattern.exec(text);
+      assert.equal(hit, null, `plugin/${file}: «${hit?.[0]}» (${what}) — каталог Claude отклонит версию`);
     }
   }
 });
 
-test('evals лежат вне папки плагина', async () => {
-  // Каталог сканирует каждый файл в plugin/, а промпты evals нарочно содержат install и curl.
-  const files = await pluginTextFiles();
-  assert.deepEqual(files.filter((file) => file.startsWith('evals/')), []);
+test('ссылки в манифесте Claude — только в полях-ссылках', async () => {
+  const manifest = await json(path.join(PLUGIN_DIR, '.claude-plugin/plugin.json'));
+  for (const field of ['name', 'displayName', 'description', 'keywords']) {
+    assert.doesNotMatch(JSON.stringify(manifest[field] ?? ''), /https?:\/\/|\.com\b/, `plugin.json: адрес в поле ${field}`);
+  }
 });
+
 
 test('Codex ставит плагин по маркетплейсу из .agents/plugins', async () => {
   const market = await json(path.join(ROOT, '.agents/plugins/marketplace.json'));
@@ -232,11 +248,19 @@ test('Codex ставит плагин по маркетплейсу из .agents
   assert.equal(manifest.name, entry.name, 'имя записи и манифеста задают plugin@marketplace');
 });
 
-test('манифест Codex собран из манифеста Claude и листинга ChatGPT, а не правлен руками', async () => {
-  assert.equal(
-    await readFile(CODEX_MANIFEST, 'utf8'),
-    await codexManifestText(),
-    'plugin/plugin.json разошёлся с источниками: npm run build:codex',
-  );
+test('пакет Codex собран из plugin/ и листинга ChatGPT, а не правлен руками', async () => {
+  const walk = async (dir) => {
+    const out = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await walk(full)));
+      else out.push(path.relative(CODEX_DIR, full));
+    }
+    return out;
+  };
+  const expected = await codexFiles();
+  assert.deepEqual((await walk(CODEX_DIR)).sort(), [...expected.keys()].sort(), 'состав codex/ разошёлся: npm run build:codex');
+  for (const [rel, text] of expected) {
+    assert.equal(await readFile(path.join(CODEX_DIR, rel), 'utf8'), text, `codex/${rel} разошёлся с источниками: npm run build:codex`);
+  }
 });
-

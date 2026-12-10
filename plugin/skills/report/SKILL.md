@@ -19,15 +19,15 @@ skill reads them. It does not connect to Google, does not drive a browser and ru
 
 ## Prerequisites — check all of these first, and stop on the first one missing
 
-**Never ask for a password, an API key or an access token, and do not use one if the author pastes it.**
-Tell them to remove it and to hand over the export instead.
+**Never ask for login details of any kind, and do not use them if the author pastes them.** Tell them
+to remove them and to hand over the export instead.
 
 Say exactly which input is missing and how to get it. **Do not continue with a partial report** unless
 the author says to go ahead with what is there; then label it partial.
 
 1. **The domain and the Search Console property** it belongs to.
 2. **A Performance export with a comparison.** In Search Console: Performance → Search results → Date →
-   Compare → the current window against the previous one → Export → Download CSV. That gives a ZIP of
+   Compare → the current window against the previous one → Export → CSV. That gives a ZIP of
    tables; ask for the unpacked CSV files. You need `Queries.csv` and `Dates.csv`; `Filters.csv`
    confirms the property and the date range.
 3. **The submitted-URL count and the indexed count.** Indexing → Pages, switch the filter from

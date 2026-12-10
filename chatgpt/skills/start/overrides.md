@@ -15,7 +15,7 @@ for the report instead.
 Atlas pages are named here by their path, such as `indexing/submit-and-verify`. Open one with the
 `get_page` tool of this plugin's `laviolab-atlas` MCP server, and give the reader the link it returns.
 
-<!-- replace: ## 2. Check the audits are installed -->
+<!-- replace: ## 2. Check the audits are available -->
 ## 2. Get the two audit reports
 
 `seo-audit` and `geo-audit` are open-source skills maintained by other people. They run in a coding

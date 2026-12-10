@@ -86,11 +86,18 @@ install commands from `start` and the eval docs: the directory scan flags downlo
 0.3.5 goes further after the scan refused 0.3.4 for commands and web addresses: no file in `plugin/`
 besides the manifests and the MCP config carries a URL or a command. The skills name atlas pages by
 path (`indexing/submit-and-verify`) and get the link from the MCP server's `get_page`; the README
-describes the plugin without install lines; the evals moved to `plugin-evals/`. A test holds all three. The OpenAI plugin guidelines forbid collecting credentials.
+describes the plugin without install lines; the evals moved to `plugin-evals/`. A test holds all three.
+0.3.5 was refused too, and the refusal spelled the rule out: the scan matches words, not only
+URLs — `hooks`, `agents`, `token`, `password`, `settings`, paths like `~/.claude`, file names like
+`.mcp.json` or `plugin.json` in prose, and any address outside the link fields of
+`.claude-plugin/plugin.json` and `.mcp.json`. So 0.3.6 keeps in `plugin/` only those two files, the
+README, the LICENSE and the skills; `scripts/check-plugin.test.mjs` carries the word list from the
+refusal. `start` now looks for installed audits in "every skill folder of the home directory and of
+the current project" instead of naming the paths. The OpenAI plugin guidelines forbid collecting credentials.
 
 **Where it is listed.** Version 0.3.0 is published in the public ChatGPT plugin directory (OpenAI
 dashboard, 2026-11-14): https://chatgpt.com/plugins/plugin_asdk_app_6ae7ba73a20c819194ad481a9bf41597.
-The repo is at 0.3.5. The directory serves only what was submitted, so **a new version means a new
+The repo is at 0.3.6. The directory serves only what was submitted, so **a new version means a new
 ZIP submitted through the portal**; merging to `main` changes nothing in ChatGPT. The Claude directory
 has not published the plugin: 0.3.0 was refused there (see above).
 
@@ -106,15 +113,17 @@ codex plugin marketplace add Smolevich/pet-project-atlas
 codex plugin add laviolab-atlas@pet-project-atlas
 ```
 
-Codex reads `.agents/plugins/marketplace.json`, which points at `plugin/`, and the portable manifest
-`plugin/plugin.json`. Codex runs locally, so it gets the Claude Code skills unchanged, not the
+Codex reads `.agents/plugins/marketplace.json`, which points at `codex/laviolab-atlas/`: the portable
+manifest `plugin.json`, `mcp.json`, the LICENSE and a copy of the skills. It lives outside `plugin/`
+because the Claude directory refuses addresses in any file of `plugin/` except its own manifest and
+`.mcp.json`. Codex runs locally, so it gets the Claude Code skills unchanged, not the
 ChatGPT overrides. The manifest is generated from the same two sources as the ZIP:
 
 ```bash
-npm run build:codex     # → plugin/plugin.json
+npm run build:codex     # → codex/laviolab-atlas/
 ```
 
-`npm test` fails when it has drifted. Since 0.3.4 `plugin/` holds no images or fonts at all: the
+Never edit `codex/` by hand; `npm test` fails when it has drifted from `plugin/`. Since 0.3.4 `plugin/` holds no images or fonts at all: the
 Claude directory refused 0.3.2 (44bb379) and 0.3.3 (fca8103) for images it could not check. The
 icon lives in `assets/plugin-icon.png`, outside the plugin; the ZIP build copies it to
 `assets/icon.png` inside the ZIP. The Claude and Codex manifests carry no icon.
@@ -122,7 +131,7 @@ icon lives in `assets/plugin-icon.png`, outside the plugin; the ZIP build copies
 ## The MCP server
 
 `mcp/` is a read-only MCP server at `https://atlas.smolevich.com/mcp` that both plugins connect to:
-`plugin/.mcp.json` for Claude Code (`type: http`), `plugin/mcp.json` for Codex and the ChatGPT ZIP
+`plugin/.mcp.json` for Claude Code (`type: http`), `chatgpt/mcp.json` for Codex and the ChatGPT ZIP
 (`type: streamable-http`). Same URL in both; a test holds them together.
 
 Four tools, all `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`:

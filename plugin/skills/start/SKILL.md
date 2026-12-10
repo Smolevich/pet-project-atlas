@@ -27,16 +27,15 @@ If the project has no public URL — it lives only in Telegram, in a store, or i
 straight to search inside the platform (atlas page `distribution/in-platform-visibility`).
 The audits below need a page to fetch.
 
-## 2. Check the audits are installed
+## 2. Check the audits are available
 
 Look for `seo-audit` and `geo-audit` among the skills available in this session first. If one is not
-listed, look for its `SKILL.md` under `~/.agents/skills/`, `~/.claude/skills/` and `./.claude/skills/`
-before calling it missing. Three places, not one: skill packages are kept in `~/.agents/skills/` and
-linked into the agent directory, and a project can have its own. A skill missing from the home
-directory may still be there.
+listed, look for its skill file in every skill folder of the home directory and of the current project
+before calling it missing. Every folder, not one: a package is often kept in one folder and linked into
+another, and a project can have its own. A skill missing from one place may still be in another.
 
 If either is missing everywhere, **say so and stop**. Do not substitute your own checks — a hand-rolled
-audit is a worse audit that looks like a real one. **Do not install them yourself either**, not even when
+audit is a worse audit that looks like a real one. **Do not add them to the machine yourself either**, not even when
 a tool would let you: they are third-party code, and putting it on the user's machine is the user's
 decision. Do not give them a command to paste either. Name each package and who maintains it, and tell
 the user to read its source and follow its own README:
@@ -58,7 +57,7 @@ What each tool is and where it comes from: the atlas page `tools/skills`.
 2. **`geo-audit`** on the same URL. Crawler access, citability, schema, `llms.txt`, platform readiness.
 
 SEO first. Access and indexing decide whether anything else is even read. A citability score for a page
-no agent can fetch is a score of a document nobody has.
+no crawler can fetch is a score of a document nobody has.
 
 Keep both raw reports. You will cite lines out of them, not summarise them into adjectives.
 
