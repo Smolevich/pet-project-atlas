@@ -105,6 +105,9 @@ export function forbiddenHits(text) {
   return FORBIDDEN.filter(([re]) => re.test(text)).map(([re, why]) => `${re}: ${why}`);
 }
 
+// Не в манифесте Claude: каталог Claude пропускает ссылки только в homepage и url (0.3.5).
+const REPOSITORY = 'https://github.com/Smolevich/pet-project-atlas';
+
 /**
  * Манифест в переносимом формате Agent Plugins: идентичность — из манифеста
  * Claude, листинг — из chatgpt/manifest.json. Двух источников имени и версии
@@ -118,7 +121,7 @@ export function buildManifest(claude, openai) {
     description: claude.description,
     author: claude.author,
     homepage: claude.homepage,
-    repository: claude.repository,
+    repository: REPOSITORY,
     license: claude.license,
     keywords: claude.keywords,
     extensions: { 'com.openai': openai },

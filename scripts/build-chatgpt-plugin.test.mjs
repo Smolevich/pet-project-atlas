@@ -68,7 +68,7 @@ test('frontmatter каждого скилла — валидный YAML с name 
 test('report в ChatGPT не просит токен и не ходит в Google', async () => {
   const text = await skillText('report');
   assert.doesNotMatch(text, /gcloud|googleapis\.com|Bearer/);
-  assert.match(text, /Never ask for a password, an API key or an access token/);
+  assert.match(text, /Never ask for login details of any kind/);
 });
 
 test('start в ChatGPT не ищет аудиты по локальным путям и ничего не ставит сам', async () => {
@@ -105,8 +105,8 @@ test('в ZIP переносимый mcp.json с одним удалённым с
 });
 
 test('Claude Code и ChatGPT подключают один и тот же сервер', async () => {
-  const read = async (file) => Object.values(JSON.parse(await readFile(path.join(ROOT, 'plugin', file), 'utf8')).mcpServers);
-  const [claudeServers, portable] = await Promise.all([read('.mcp.json'), read('mcp.json')]);
+  const read = async (file) => Object.values(JSON.parse(await readFile(path.join(ROOT, file), 'utf8')).mcpServers);
+  const [claudeServers, portable] = await Promise.all([read('plugin/.mcp.json'), read('chatgpt/mcp.json')]);
   assert.deepEqual(claudeServers.map((s) => [s.type, s.url]), portable.map((s) => ['http', s.url]));
 });
 
