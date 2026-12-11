@@ -12,6 +12,9 @@ export type FooterStrings = {
   issueTitle: (page: string) => string;
   /** Справка к плагину: каталоги Claude и OpenAI ждут её рядом с сайтом. */
   privacy: string;
+  /** Абзац о счётчике визитов на /privacy/: русский — отдельным блоком той же страницы. */
+  dataWeCollect: string;
+  dataWeCollectHref: string;
   terms: string;
   /** Адрес условий: у них есть русская версия, у privacy — нет. */
   termsHref: string;
@@ -81,6 +84,8 @@ const EN: FooterStrings = {
   didNotHelp: 'This did not help',
   issueTitle: (page) => `Did not help: ${page}`,
   privacy: 'Privacy',
+  dataWeCollect: 'What data we collect',
+  dataWeCollectHref: '/privacy/#what-data-we-collect',
   terms: 'Terms of use',
   termsHref: '/terms/',
   sources: 'Sources',
@@ -97,6 +102,8 @@ const RU: FooterStrings = {
   didNotHelp: 'Страница не помогла',
   issueTitle: (page) => `Страница не помогла: ${page}`,
   privacy: 'Конфиденциальность',
+  dataWeCollect: 'Какие данные мы собираем',
+  dataWeCollectHref: '/privacy/#kakie-dannye-my-sobiraem',
   terms: 'Условия использования',
   termsHref: '/ru/terms/',
   sources: 'Источники',
