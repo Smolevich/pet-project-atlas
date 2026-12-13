@@ -14,7 +14,6 @@
 import site from '../../src/seo/site.json' with { type: 'json' };
 
 const CONTEXT = 'https://schema.org';
-const ORG_ID = site.organization['@id'];
 
 /** Автор — Стас, один узел на всех сайтах: описан на smolevich.com, здесь только ссылка. */
 const PERSON_ID = site.authorId;
@@ -28,45 +27,22 @@ const directoryUrl = (url) => (url.endsWith('/') ? url : `${url}/`);
 /**
  * Языковая ветка сайта. У каждой свой @id и свой inLanguage: одна сущность с
  * двумя значениями языка — это противоречие, а не двуязычие.
+ * Атлас — сайт, а не организация (ревью PP-2271): автор — Стас, издатель —
+ * студия LaVioLab по её @id. Описание, картинка и sameAs — только на главной
+ * (homeLang), чтобы не повторять их на каждой странице.
  */
-export function websiteNode({ localeRoot, name, inLanguage, siteRoot }) {
+export function websiteNode({ localeRoot, name, inLanguage, homeLang }) {
   const root = directoryUrl(localeRoot);
+  const w = site.website;
   return {
     '@type': 'WebSite',
     '@id': idAt(root, 'website'),
     url: root,
     name,
     inLanguage,
+    ...(homeLang ? { description: site.langs[homeLang].schemaDescription, image: w.image, sameAs: w.sameAs } : {}),
     author: { '@id': PERSON_ID },
-    publisher: { '@id': ORG_ID },
-  };
-}
-
-/**
- * Организация сайта: значения из src/seo/site.json, на главных страницах языков.
- * Остальные страницы ссылаются на неё по @id из WebSite.publisher.
- */
-export function organizationNode(lang) {
-  const l = site.langs[lang];
-  const o = site.organization;
-  return {
-    '@type': 'Organization',
-    '@id': ORG_ID,
-    name: l.siteName,
-    url: o.url,
-    logo: { '@type': 'ImageObject', ...o.logo },
-    image: o.image,
-    description: l.orgDescription,
-    slogan: l.slogan,
-    email: o.email,
-    contactPoint: o.contactPoint.map((c) => ({ '@type': 'ContactPoint', ...c })),
-    areaServed: o.areaServed,
-    foundingDate: o.foundingDate,
-    founder: o.founder,
-    parentOrganization: o.parentOrganization,
-    sameAs: o.sameAs,
-    knowsAbout: o.knowsAbout,
-    brand: { '@type': 'Brand', name: l.siteName, logo: o.logo.url },
+    publisher: w.publisher,
   };
 }
 
@@ -141,11 +117,8 @@ export function howToNode({ url, headline, description, inLanguage, steps }) {
  * Граф одной страницы. `page` опускается там, где статьи нет, — на главной с
  * hero и на 404: у них нет ни текста процедуры, ни даты.
  */
-export function pageGraph({ siteRoot, localeRoot, siteName, inLanguage, page, organizationLang }) {
-  const graph = [
-    ...(organizationLang ? [organizationNode(organizationLang)] : []),
-    websiteNode({ localeRoot, name: siteName, inLanguage, siteRoot }),
-  ];
+export function pageGraph({ siteRoot, localeRoot, siteName, inLanguage, page, homeLang }) {
+  const graph = [websiteNode({ localeRoot, name: siteName, inLanguage, homeLang })];
   if (page) {
     graph.push(articleNode({ ...page, localeRoot, siteRoot }));
     graph.push(breadcrumbNode({

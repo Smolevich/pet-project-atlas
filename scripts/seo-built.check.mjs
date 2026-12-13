@@ -65,20 +65,18 @@ for (const file of htmlFiles(dist)) {
   for (const node of graph) if (node['@id']) defined.add(node['@id']);
 
   const isHome = rel === 'index.html' || rel === 'ru/index.html';
-  const org = graph.find((n) => n['@type'] === 'Organization');
-  if (isHome && !org) fail(rel, 'на главной нет Organization');
-  if (!isHome && org) fail(rel, 'Organization не на главной');
-  if (org) {
-    const o = site.organization;
-    const want = {
-      '@id': o['@id'], name: lang.siteName, url: o.url, image: o.image, description: lang.orgDescription,
-      slogan: lang.slogan, email: o.email, foundingDate: o.foundingDate, founder: o.founder,
-      parentOrganization: o.parentOrganization, sameAs: o.sameAs, knowsAbout: o.knowsAbout, areaServed: o.areaServed,
-    };
-    for (const [k, v] of Object.entries(want)) {
-      if (JSON.stringify(org[k]) !== JSON.stringify(v)) fail(rel, `Organization.${k} расходится с site.json`);
+  if (graph.some((n) => n['@type'] === 'Organization')) fail(rel, 'Organization не публикуется: атлас — WebSite');
+  const web = graph.find((n) => n['@type'] === 'WebSite');
+  if (!web) fail(rel, 'нет WebSite');
+  else {
+    const w = site.website;
+    if (JSON.stringify(web.publisher) !== JSON.stringify(w.publisher)) fail(rel, 'WebSite.publisher расходится с site.json');
+    if (isHome) {
+      const want = { description: lang.schemaDescription, image: w.image, sameAs: w.sameAs };
+      for (const [k, v] of Object.entries(want)) {
+        if (JSON.stringify(web[k]) !== JSON.stringify(v)) fail(rel, `WebSite.${k} расходится с site.json`);
+      }
     }
-    if ('telephone' in org) fail(rel, 'телефон не публикуется');
   }
   collectRefs(graph, rel);
 }
@@ -89,7 +87,6 @@ for (const { id, file } of refs) {
   const external = EXTERNAL_HOSTS.some((h) => host === h || host.endsWith(`.${h}`)) && host !== new URL(site.url).hostname;
   if (!external && !defined.has(id)) fail(file, `@id не разрешается: ${id}`);
 }
-if (!defined.has(site.organization['@id'])) fail('dist', 'Organization нигде не определена');
 
 if (errors.length) {
   console.error(`seo: ${errors.length} расхождений\n${errors.slice(0, 40).join('\n')}`);

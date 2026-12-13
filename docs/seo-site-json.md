@@ -6,19 +6,19 @@ Site-level SEO values live in `src/seo/site.json`; nothing else in the repo repe
 |---|---|
 | `url`, `twitterCard` | site origin, `twitter:card` (Starlight sets the tag, the check compares it) |
 | `ogImage` | `og:image`, its width and height, `twitter:image` |
-| `langs.<en, ru>` | per language: locale, site name, site description, organization description, slogan, `og:image:alt` |
-| `organization` | JSON-LD `Organization`: id, logo, email, contact point, `areaServed`, founding date, founder, parent, `sameAs`, `knowsAbout` |
+| `langs.<en, ru>` | per language: locale, site name, site description, JSON-LD WebSite description (`schemaDescription`), `og:image:alt` |
+| `website` | JSON-LD `WebSite` extras: image, `sameAs` (home pages only), publisher (the studio by `@id`) |
 | `authorId` | `@id` of the author `Person` (smolevich.com); the node itself is not published here |
 | `pages` | JSON-LD type of an article page (`TechArticle`) |
 
 Generation: `astro.config.mjs` takes site URL, title and description from the file; `src/components/Head.astro`
-writes the OG image tags and the JSON-LD graph through `scripts/lib/schema.mjs`. The home page of each language
-carries `Organization`; every other page points at it through `WebSite.publisher`.
+writes the OG image tags and the JSON-LD graph through `scripts/lib/schema.mjs`. The site is a `WebSite`, not an
+`Organization`: the home page of each language adds description, image and `sameAs`; every page has the same publisher.
 
 Page title, description, `og:title` and hreflang are not in the file: they come from page frontmatter and Starlight.
 
-Decisions: email is the studio's, `parentOrganization` is the studio, founder is the person node on laviolab.com,
-`areaServed` is Serbia and Worldwide, no phone, no postal address. Their `@id`s are references and are not changed here.
+Decisions (review PP-2271): no `Organization` and no `parentOrganization`; the author is the person node on smolevich.com,
+the publisher is the studio node on laviolab.com. Their `@id`s are references and are not changed here.
 
 ## Check
 
@@ -26,7 +26,7 @@ Decisions: email is the studio's, `parentOrganization` is the studio, founder is
 npm run build && npm run check:seo
 ```
 
-`scripts/seo-built.check.mjs` reads `dist/`: OG and Twitter tags per language, the `Organization` against the file,
+`scripts/seo-built.check.mjs` reads `dist/`: OG and Twitter tags per language, the `WebSite` against the file (no `Organization`),
 and every `@id` reference. References resolve against nodes defined anywhere on the site; external ones on
 `smolevich.com` and `laviolab.com` are allowed. CI runs it after `check:links`. Unit tests are in
 `scripts/lib/schema.test.mjs`.
