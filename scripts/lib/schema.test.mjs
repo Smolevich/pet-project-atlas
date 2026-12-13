@@ -137,7 +137,7 @@ test('контекст один на весь граф — блок в head ос
 
 test('атлас — WebSite без Organization: автор Стас, издатель — студия по @id', () => {
   const home = graphOf({ localeRoot: SITE, inLanguage: 'en', homeLang: 'en' });
-  assert.equal(typed(home, 'Organization'), undefined);
+  assert.ok(home['@graph'].every((n) => n['@type'] !== 'Organization' || n['@id'] === 'https://laviolab.com/#organization'));
   const web = typed(home, 'WebSite');
   assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
   assert.deepEqual(web.author, { '@id': 'https://smolevich.com/#person' });
@@ -145,6 +145,9 @@ test('атлас — WebSite без Organization: автор Стас, изда�
   assert.ok(!('parentOrganization' in web));
   assert.ok(web.description && web.image);
   assert.equal(web.about.length, 6);
+  assert.equal(web.alternateName, 'atlas.smolevich.com');
+  assert.deepEqual(home['@graph'].find((n) => n['@id'] === 'https://laviolab.com/#organization'),
+    { '@type': 'Organization', '@id': 'https://laviolab.com/#organization', name: 'LaVioLab', url: 'https://laviolab.com/' });
   assert.ok(!('sameAs' in web), 'source-code repo is not the resource');
 });
 

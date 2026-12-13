@@ -35,7 +35,14 @@
       "Content",
       "Distribution",
       "Analytics and monetization"
-    ]
+    ],
+    "alternateName": "atlas.smolevich.com",
+    "studio": {
+      "@type": "Organization",
+      "@id": "https://laviolab.com/#organization",
+      "name": "LaVioLab",
+      "url": "https://laviolab.com/"
+    }
   },
   "authorId": "https://smolevich.com/#person",
   "pages": {

@@ -40,6 +40,7 @@ export function websiteNode({ localeRoot, name, inLanguage, homeLang }) {
     '@id': idAt(root, 'website'),
     url: root,
     name,
+    alternateName: w.alternateName,
     inLanguage,
     ...(homeLang
       ? {
@@ -126,7 +127,11 @@ export function howToNode({ url, headline, description, inLanguage, steps }) {
  * hero и на 404: у них нет ни текста процедуры, ни даты.
  */
 export function pageGraph({ siteRoot, localeRoot, siteName, inLanguage, page, homeLang }) {
-  const graph = [websiteNode({ localeRoot, name: siteName, inLanguage, homeLang })];
+  const graph = [
+    websiteNode({ localeRoot, name: siteName, inLanguage, homeLang }),
+    // Компактный узел студии — одинаковый на всех наших сайтах; полный — только на laviolab.com.
+    ...(homeLang ? [site.website.studio] : []),
+  ];
   if (page) {
     graph.push(articleNode({ ...page, localeRoot, siteRoot }));
     graph.push(breadcrumbNode({

@@ -65,7 +65,9 @@ for (const file of htmlFiles(dist)) {
   for (const node of graph) if (node['@id']) defined.add(node['@id']);
 
   const isHome = rel === 'index.html' || rel === 'ru/index.html';
-  if (graph.some((n) => n['@type'] === 'Organization')) fail(rel, 'Organization не публикуется: атлас — WebSite');
+  if (graph.some((n) => n['@type'] === 'Organization' && n['@id'] !== site.website.studio['@id'])) fail(rel, 'своей Organization нет: атлас — WebSite');
+  const studio = graph.find((n) => n['@id'] === site.website.studio['@id']);
+  if (studio && JSON.stringify(studio) !== JSON.stringify(site.website.studio)) fail(rel, 'узел студии не компактный');
   const web = graph.find((n) => n['@type'] === 'WebSite');
   if (!web) fail(rel, 'нет WebSite');
   else {

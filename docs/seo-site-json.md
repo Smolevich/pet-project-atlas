@@ -7,7 +7,7 @@ Site-level SEO values live in `src/seo/site.json`; nothing else in the repo repe
 | `url`, `twitterCard` | site origin, `twitter:card` (Starlight sets the tag, the check compares it) |
 | `ogImage` | `og:image`, its width and height, `twitter:image` |
 | `langs.<en, ru>` | per language: locale, site name, site description, JSON-LD WebSite description (`schemaDescription`), `og:image:alt` |
-| `website` | JSON-LD `WebSite` extras: image and `about` topics (home pages only), publisher (the studio by `@id`); no `sameAs`: the GitHub repo is source code, not the resource |
+| `website` | JSON-LD `WebSite` extras: `alternateName`, the compact studio node (home pages), image and `about` topics (home pages only), publisher (the studio by `@id`); no `sameAs`: the GitHub repo is source code, not the resource |
 | `authorId` | `@id` of the author `Person` (smolevich.com); the node itself is not published here |
 | `pages` | JSON-LD type of an article page (`TechArticle`) |
 
