@@ -5,7 +5,6 @@ import {
   breadcrumbNode,
   howToNode,
   isoDate,
-  organizationNode,
   pageGraph,
   websiteNode,
 } from './schema.mjs';
@@ -136,20 +135,19 @@ test('контекст один на весь граф — блок в head ос
   assert.equal(JSON.stringify(graph).match(/@context/g).length, 1);
 });
 
-test('организация: решения по контактам и связям из src/seo/site.json', () => {
-  const org = organizationNode('en');
-  assert.equal(org['@id'], 'https://atlas.smolevich.com/#organization');
-  assert.equal(org.email, 'info@laviolab.com');
-  assert.ok(!('telephone' in org) && !('address' in org));
-  assert.deepEqual(org.founder, { '@id': 'https://smolevich.com/#person' });
-  assert.deepEqual(org.parentOrganization, { '@id': 'https://laviolab.com/#organization' });
-  assert.deepEqual(org.areaServed, [{ '@type': 'Country', name: 'Serbia' }, 'Worldwide']);
+test('атлас — WebSite без Organization: автор Стас, издатель — студия по @id', () => {
+  const home = graphOf({ localeRoot: SITE, inLanguage: 'en', homeLang: 'en' });
+  assert.equal(typed(home, 'Organization'), undefined);
+  const web = typed(home, 'WebSite');
+  assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
+  assert.deepEqual(web.author, { '@id': 'https://smolevich.com/#person' });
+  assert.ok(!('parentOrganization' in web));
+  assert.ok(web.description && web.image && web.sameAs.length);
 });
 
-test('граф главной содержит организацию, остальные страницы — только ссылку на неё', () => {
-  const home = graphOf({ localeRoot: SITE, inLanguage: 'en', organizationLang: 'en' });
-  assert.ok(typed(home, 'Organization'));
+test('описание сайта — только на главной, остальные страницы без него', () => {
   const inner = graphOf({ localeRoot: SITE, inLanguage: 'en' });
-  assert.equal(typed(inner, 'Organization'), undefined);
-  assert.deepEqual(typed(inner, 'WebSite').publisher, { '@id': 'https://atlas.smolevich.com/#organization' });
+  const web = typed(inner, 'WebSite');
+  assert.ok(!('description' in web));
+  assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
 });

@@ -58,7 +58,7 @@ function howToSteps(
 
 const langConfig = site.langs[route.lang as keyof typeof site.langs] ?? site.langs.en;
 const localeRoot = siteUrl ? new URL(route.siteTitleHref, siteUrl).href : null;
-// Организация описывается на главной каждого языка; остальные страницы ссылаются на неё по @id.
+// Описание сайта (description, image, sameAs) — только на главной каждого языка.
 const isHome = Boolean(localeRoot && typeof canonical === 'string' && new URL(canonical).pathname === new URL(localeRoot).pathname);
 
 let graph = null;
@@ -68,7 +68,7 @@ if (siteUrl && typeof canonical === 'string') {
     localeRoot: new URL(route.siteTitleHref, siteUrl).href,
     siteName: route.siteTitle,
     inLanguage: route.lang,
-    organizationLang: isHome && !route.isFallback ? route.lang in site.langs ? route.lang : 'en' : undefined,
+    homeLang: isHome && !route.isFallback ? route.lang in site.langs ? route.lang : 'en' : undefined,
     page: isArticle
       ? {
           url: canonical,
