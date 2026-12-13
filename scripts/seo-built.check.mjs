@@ -72,7 +72,7 @@ for (const file of htmlFiles(dist)) {
     const w = site.website;
     if (JSON.stringify(web.publisher) !== JSON.stringify(w.publisher)) fail(rel, 'WebSite.publisher расходится с site.json');
     if (isHome) {
-      const want = { description: lang.schemaDescription, image: w.image, sameAs: w.sameAs };
+      const want = { description: lang.schemaDescription, image: w.image, about: w.about.map((name) => ({ '@type': 'Thing', name })) };
       for (const [k, v] of Object.entries(want)) {
         if (JSON.stringify(web[k]) !== JSON.stringify(v)) fail(rel, `WebSite.${k} расходится с site.json`);
       }

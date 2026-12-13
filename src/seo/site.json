@@ -28,8 +28,13 @@
     "publisher": {
       "@id": "https://laviolab.com/#organization"
     },
-    "sameAs": [
-      "https://github.com/Smolevich/pet-project-atlas"
+    "about": [
+      "Search demand research",
+      "Indexing",
+      "AI search visibility (GEO)",
+      "Content",
+      "Distribution",
+      "Analytics and monetization"
     ]
   },
   "authorId": "https://smolevich.com/#person",

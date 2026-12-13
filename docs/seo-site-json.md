@@ -7,13 +7,13 @@ Site-level SEO values live in `src/seo/site.json`; nothing else in the repo repe
 | `url`, `twitterCard` | site origin, `twitter:card` (Starlight sets the tag, the check compares it) |
 | `ogImage` | `og:image`, its width and height, `twitter:image` |
 | `langs.<en, ru>` | per language: locale, site name, site description, JSON-LD WebSite description (`schemaDescription`), `og:image:alt` |
-| `website` | JSON-LD `WebSite` extras: image, `sameAs` (home pages only), publisher (the studio by `@id`) |
+| `website` | JSON-LD `WebSite` extras: image and `about` topics (home pages only), publisher (the studio by `@id`); no `sameAs`: the GitHub repo is source code, not the resource |
 | `authorId` | `@id` of the author `Person` (smolevich.com); the node itself is not published here |
 | `pages` | JSON-LD type of an article page (`TechArticle`) |
 
 Generation: `astro.config.mjs` takes site URL, title and description from the file; `src/components/Head.astro`
 writes the OG image tags and the JSON-LD graph through `scripts/lib/schema.mjs`. The site is a `WebSite`, not an
-`Organization`: the home page of each language adds description, image and `sameAs`; every page has the same publisher.
+`Organization`: the home page of each language adds description, image and `about`; every page has the same publisher.
 
 Page title, description, `og:title` and hreflang are not in the file: they come from page frontmatter and Starlight.
 
