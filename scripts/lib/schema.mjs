@@ -11,29 +11,17 @@
  * а разметка ломается молча: сломанный @id никто не заметит до следующего аудита.
  */
 
+import site from '../../src/seo/site.json' with { type: 'json' };
+
 const CONTEXT = 'https://schema.org';
+const ORG_ID = site.organization['@id'];
 
 /**
  * Автор. Список профилей повторяет разметку smolevich.com — сущность у них одна,
  * и разойтись эти два списка не должны. Каждый адрес открывается: неверный
  * sameAs ломает ровно то склеивание, ради которого его и пишут.
  */
-export const AUTHOR = {
-  name: 'Stanislav Shupilkin',
-  url: 'https://smolevich.com',
-  // Узел laviolab.com/#stanislav в sameAs не кладём: там только адреса профилей,
-  // а свойства «тот же человек, что узел X» у schema.org нет. Связь идёт через
-  // студию, которую он основал, — она и указывает на #stanislav как на основателя.
-  affiliation: { '@id': 'https://laviolab.com/#organization' },
-  sameAs: [
-    'https://www.linkedin.com/in/stanislav-shupilkin-59482bb4/',
-    'https://github.com/Smolevich',
-    'https://smolevich.com',
-    'https://t.me/naturalists_notes_st',
-    'https://getmentor.dev/mentor/stanislav-shupilkin-5321',
-    'https://skills.sh/smolevich',
-  ],
-};
+export const AUTHOR = site.person;
 
 const idAt = (base, fragment) => new URL(`#${fragment}`, base).href;
 
@@ -59,6 +47,35 @@ export function websiteNode({ localeRoot, name, inLanguage, siteRoot }) {
     name,
     inLanguage,
     author: { '@id': idAt(siteRoot, 'person') },
+    publisher: { '@id': ORG_ID },
+  };
+}
+
+/**
+ * Организация сайта: значения из src/seo/site.json, на главных страницах языков.
+ * Остальные страницы ссылаются на неё по @id из WebSite.publisher.
+ */
+export function organizationNode(lang) {
+  const l = site.langs[lang];
+  const o = site.organization;
+  return {
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: l.siteName,
+    url: o.url,
+    logo: { '@type': 'ImageObject', ...o.logo },
+    image: o.image,
+    description: l.orgDescription,
+    slogan: l.slogan,
+    email: o.email,
+    contactPoint: o.contactPoint.map((c) => ({ '@type': 'ContactPoint', ...c })),
+    areaServed: o.areaServed,
+    foundingDate: o.foundingDate,
+    founder: o.founder,
+    parentOrganization: o.parentOrganization,
+    sameAs: o.sameAs,
+    knowsAbout: o.knowsAbout,
+    brand: { '@type': 'Brand', name: l.siteName, logo: o.logo.url },
   };
 }
 
@@ -70,7 +87,7 @@ export function websiteNode({ localeRoot, name, inLanguage, siteRoot }) {
  */
 export function articleNode({ url, headline, description, inLanguage, dateModified, localeRoot, siteRoot }) {
   return {
-    '@type': 'TechArticle',
+    '@type': site.pages.article.schemaType,
     '@id': idAt(url, 'article'),
     url,
     headline,
@@ -133,8 +150,9 @@ export function howToNode({ url, headline, description, inLanguage, steps }) {
  * Граф одной страницы. `page` опускается там, где статьи нет, — на главной с
  * hero и на 404: у них нет ни текста процедуры, ни даты.
  */
-export function pageGraph({ siteRoot, localeRoot, siteName, inLanguage, page }) {
+export function pageGraph({ siteRoot, localeRoot, siteName, inLanguage, page, organizationLang }) {
   const graph = [
+    ...(organizationLang ? [organizationNode(organizationLang)] : []),
     websiteNode({ localeRoot, name: siteName, inLanguage, siteRoot }),
     personNode(siteRoot),
   ];

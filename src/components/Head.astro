@@ -7,9 +7,10 @@
 import Default from '@astrojs/starlight/components/Head.astro';
 import { isoDate, pageGraph } from '../../scripts/lib/schema.mjs';
 import { SECTIONS } from '../../scripts/lib/sections.mjs';
+import site from '../seo/site.json';
 
 const route = Astro.locals.starlightRoute;
-const site = Astro.site;
+const siteUrl = Astro.site;
 
 // Канонический адрес берётся из уже собранного head: там он в том же формате,
 // что отдаётся браузеру, и на непереведённой странице уже указывает на оригинал.
@@ -30,7 +31,7 @@ function sectionFor(url: string, lang: string) {
   const prefix = lang === 'ru' ? '/ru' : '';
   return {
     name: lang === 'ru' ? found.ru : found.label,
-    url: new URL(`${prefix}/${found.slug}/`, site).href,
+    url: new URL(`${prefix}/${found.slug}/`, siteUrl).href,
   };
 }
 
@@ -55,13 +56,19 @@ function howToSteps(
   return steps;
 }
 
+const langConfig = site.langs[route.lang as keyof typeof site.langs] ?? site.langs.en;
+const localeRoot = siteUrl ? new URL(route.siteTitleHref, siteUrl).href : null;
+// Организация описывается на главной каждого языка; остальные страницы ссылаются на неё по @id.
+const isHome = Boolean(localeRoot && typeof canonical === 'string' && new URL(canonical).pathname === new URL(localeRoot).pathname);
+
 let graph = null;
-if (site && typeof canonical === 'string') {
+if (siteUrl && typeof canonical === 'string') {
   graph = pageGraph({
-    siteRoot: site.href,
-    localeRoot: new URL(route.siteTitleHref, site).href,
+    siteRoot: siteUrl.href,
+    localeRoot: new URL(route.siteTitleHref, siteUrl).href,
     siteName: route.siteTitle,
     inLanguage: route.lang,
+    organizationLang: isHome && !route.isFallback ? route.lang in site.langs ? route.lang : 'en' : undefined,
     page: isArticle
       ? {
           url: canonical,
@@ -84,21 +91,17 @@ const json = graph && JSON.stringify(graph).replaceAll('<', '\\u003c');
 // текстом, а расходится он ровно ссылками — в телеграме, в X, в личных
 // сообщениях. Картинка одна на весь сайт: своя на каждую страницу требует
 // рендера на сборке, а выигрыш там уже небольшой.
-const ogImage = site ? new URL('/og.png', site).href : null;
+const ogImage = site.ogImage;
 ---
 
 <Default />
 
-{ogImage && (
-  <>
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Pet Project Atlas — a route out of zero traffic" />
-    {/* twitter:card Starlight ставит сам, второй такой же тег лишний. */}
-    <meta name="twitter:image" content={ogImage} />
-  </>
-)}
+<meta property="og:image" content={ogImage.url} />
+<meta property="og:image:width" content={String(ogImage.width)} />
+<meta property="og:image:height" content={String(ogImage.height)} />
+<meta property="og:image:alt" content={langConfig.ogAlt} />
+{/* twitter:card Starlight ставит сам (summary_large_image, сверяется тестом), второй такой же тег лишний. */}
+<meta name="twitter:image" content={ogImage.url} />
 
 {json && <script type="application/ld+json" set:html={json} />}
 
