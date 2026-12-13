@@ -141,6 +141,7 @@ test('атлас — WebSite без Organization: автор Стас, изда�
   const web = typed(home, 'WebSite');
   assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
   assert.deepEqual(web.author, { '@id': 'https://smolevich.com/#person' });
+  assert.deepEqual(web.creator, { '@id': 'https://smolevich.com/#person' });
   assert.ok(!('parentOrganization' in web));
   assert.ok(web.description && web.image);
   assert.equal(web.about.length, 6);
