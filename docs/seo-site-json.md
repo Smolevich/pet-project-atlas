@@ -8,7 +8,7 @@ Site-level SEO values live in `src/seo/site.json`; nothing else in the repo repe
 | `ogImage` | `og:image`, its width and height, `twitter:image` |
 | `langs.<en, ru>` | per language: locale, site name, site description, organization description, slogan, `og:image:alt` |
 | `organization` | JSON-LD `Organization`: id, logo, email, contact point, `areaServed`, founding date, founder, parent, `sameAs`, `knowsAbout` |
-| `person` | the author `Person` node (name, affiliation, profiles) |
+| `authorId` | `@id` of the author `Person` (smolevich.com); the node itself is not published here |
 | `pages` | JSON-LD type of an article page (`TechArticle`) |
 
 Generation: `astro.config.mjs` takes site URL, title and description from the file; `src/components/Head.astro`

@@ -1,14 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  AUTHOR,
   articleNode,
   breadcrumbNode,
   howToNode,
   isoDate,
   organizationNode,
   pageGraph,
-  personNode,
   websiteNode,
 } from './schema.mjs';
 
@@ -33,24 +31,11 @@ const page = {
 const graphOf = (options) => pageGraph({ siteRoot: SITE, siteName: 'Pet Project Atlas', ...options });
 const typed = (graph, type) => graph['@graph'].find((node) => node['@type'] === type);
 
-test('профили автора — только настоящие адреса, без выдуманных сетей', () => {
-  assert.deepEqual(AUTHOR.sameAs, [
-    'https://www.linkedin.com/in/stanislav-shupilkin-59482bb4/',
-    'https://github.com/Smolevich',
-    'https://smolevich.com',
-    'https://t.me/naturalists_notes_st',
-    'https://getmentor.dev/mentor/stanislav-shupilkin-5321',
-    'https://skills.sh/smolevich',
-  ]);
-});
-
-test('автор привязан к студии LaVioLab по её @id', () => {
-  assert.deepEqual(personNode(SITE).affiliation, { '@id': 'https://laviolab.com/#organization' });
-});
-
-test('автор — один узел на весь сайт, ссылаться на него можно по @id', () => {
-  assert.equal(personNode(SITE)['@id'], 'https://atlas.smolevich.com/#person');
-  assert.equal(personNode(SITE)['@type'], 'Person');
+test('автор — внешний узел smolevich.com, своего Person в графе нет', () => {
+  const graph = graphOf({ localeRoot: SITE, inLanguage: 'en', page });
+  assert.equal(typed(graph, 'Person'), undefined);
+  assert.deepEqual(typed(graph, 'TechArticle').author, { '@id': 'https://smolevich.com/#person' });
+  assert.deepEqual(typed(graph, 'WebSite').author, { '@id': 'https://smolevich.com/#person' });
 });
 
 test('у языковых веток разные @id и разный inLanguage', () => {
@@ -73,7 +58,7 @@ test('корень локали без слеша не уводит @id на н�
 
 test('статья ссылается на автора и на свою языковую ветку', () => {
   const node = articleNode({ ...page, localeRoot: SITE, siteRoot: SITE });
-  assert.deepEqual(node.author, { '@id': 'https://atlas.smolevich.com/#person' });
+  assert.deepEqual(node.author, { '@id': 'https://smolevich.com/#person' });
   assert.deepEqual(node.isPartOf, { '@id': 'https://atlas.smolevich.com/#website' });
 });
 
@@ -134,7 +119,7 @@ test('страница с hero остаётся без статьи, но с с�
   const graph = graphOf({ localeRoot: SITE, inLanguage: 'en', page: null });
   assert.deepEqual(
     graph['@graph'].map((node) => node['@type']),
-    ['WebSite', 'Person'],
+    ['WebSite'],
   );
 });
 
