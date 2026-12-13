@@ -44,19 +44,7 @@
       "Analytics and monetization"
     ]
   },
-  "person": {
-    "name": "Stanislav Shupilkin",
-    "url": "https://smolevich.com",
-    "affiliation": { "@id": "https://laviolab.com/#organization" },
-    "sameAs": [
-      "https://www.linkedin.com/in/stanislav-shupilkin-59482bb4/",
-      "https://github.com/Smolevich",
-      "https://smolevich.com",
-      "https://t.me/naturalists_notes_st",
-      "https://getmentor.dev/mentor/stanislav-shupilkin-5321",
-      "https://skills.sh/smolevich"
-    ]
-  },
+  "authorId": "https://smolevich.com/#person",
   "pages": {
     "article": { "schemaType": "TechArticle" }
   }

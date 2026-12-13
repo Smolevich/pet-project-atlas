@@ -16,23 +16,14 @@ import site from '../../src/seo/site.json' with { type: 'json' };
 const CONTEXT = 'https://schema.org';
 const ORG_ID = site.organization['@id'];
 
-/**
- * Автор. Список профилей повторяет разметку smolevich.com — сущность у них одна,
- * и разойтись эти два списка не должны. Каждый адрес открывается: неверный
- * sameAs ломает ровно то склеивание, ради которого его и пишут.
- */
-export const AUTHOR = site.person;
+/** Автор — Стас, один узел на всех сайтах: описан на smolevich.com, здесь только ссылка. */
+const PERSON_ID = site.authorId;
 
 const idAt = (base, fragment) => new URL(`#${fragment}`, base).href;
 
 // Корень локали Starlight отдаёт как '/ru', а страница лежит по '/ru/'. Без
 // слеша и @id, и url узла указали бы на адрес, которого на сайте нет.
 const directoryUrl = (url) => (url.endsWith('/') ? url : `${url}/`);
-
-/** Автор как отдельный узел графа, на который ссылаются страницы. */
-export function personNode(siteRoot) {
-  return { '@type': 'Person', '@id': idAt(siteRoot, 'person'), ...AUTHOR };
-}
 
 /**
  * Языковая ветка сайта. У каждой свой @id и свой inLanguage: одна сущность с
@@ -46,7 +37,7 @@ export function websiteNode({ localeRoot, name, inLanguage, siteRoot }) {
     url: root,
     name,
     inLanguage,
-    author: { '@id': idAt(siteRoot, 'person') },
+    author: { '@id': PERSON_ID },
     publisher: { '@id': ORG_ID },
   };
 }
@@ -94,7 +85,7 @@ export function articleNode({ url, headline, description, inLanguage, dateModifi
     ...(description ? { description } : {}),
     inLanguage,
     ...(dateModified ? { dateModified } : {}),
-    author: { '@id': idAt(siteRoot, 'person') },
+    author: { '@id': PERSON_ID },
     isPartOf: { '@id': idAt(directoryUrl(localeRoot), 'website') },
   };
 }
@@ -154,7 +145,6 @@ export function pageGraph({ siteRoot, localeRoot, siteName, inLanguage, page, or
   const graph = [
     ...(organizationLang ? [organizationNode(organizationLang)] : []),
     websiteNode({ localeRoot, name: siteName, inLanguage, siteRoot }),
-    personNode(siteRoot),
   ];
   if (page) {
     graph.push(articleNode({ ...page, localeRoot, siteRoot }));
