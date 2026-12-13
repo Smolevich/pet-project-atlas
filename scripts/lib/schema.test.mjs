@@ -156,7 +156,7 @@ test('организация: решения по контактам и связ
   assert.equal(org['@id'], 'https://atlas.smolevich.com/#organization');
   assert.equal(org.email, 'info@laviolab.com');
   assert.ok(!('telephone' in org) && !('address' in org));
-  assert.deepEqual(org.founder, { '@id': 'https://laviolab.com/#stanislav' });
+  assert.deepEqual(org.founder, { '@id': 'https://smolevich.com/#person' });
   assert.deepEqual(org.parentOrganization, { '@id': 'https://laviolab.com/#organization' });
   assert.deepEqual(org.areaServed, [{ '@type': 'Country', name: 'Serbia' }, 'Worldwide']);
 });

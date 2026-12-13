@@ -32,7 +32,7 @@
     ],
     "areaServed": [{ "@type": "Country", "name": "Serbia" }, "Worldwide"],
     "foundingDate": "2026-08-10",
-    "founder": { "@id": "https://laviolab.com/#stanislav" },
+    "founder": { "@id": "https://smolevich.com/#person" },
     "parentOrganization": { "@id": "https://laviolab.com/#organization" },
     "sameAs": ["https://github.com/Smolevich/pet-project-atlas"],
     "knowsAbout": [
