@@ -17,7 +17,7 @@ writes the OG image tags and the JSON-LD graph through `scripts/lib/schema.mjs`.
 
 Page title, description, `og:title` and hreflang are not in the file: they come from page frontmatter and Starlight.
 
-Decisions (review PP-2271): no `Organization` and no `parentOrganization`; the author is the person node on smolevich.com,
+Decisions (review PP-2271): no `Organization` and no `parentOrganization`; the author and creator are the person node on smolevich.com,
 the publisher is the studio node on laviolab.com. Their `@id`s are references and are not changed here.
 
 ## Check
