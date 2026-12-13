@@ -6,13 +6,14 @@ import { SECTIONS } from './scripts/lib/sections.mjs';
 import { isFallbackPath, readDocFiles, writtenTranslations } from './scripts/lib/locales.mjs';
 import { lastmodByPath } from './scripts/lib/sitemap.mjs';
 import rehypeMermaid from '@beoe/rehype-mermaid';
+import site from './src/seo/site.json' with { type: 'json' };
 
 const DOCS = new URL('./src/content/docs/', import.meta.url);
 const WRITTEN_TRANSLATIONS = writtenTranslations(readDocFiles(DOCS));
 const LASTMOD = lastmodByPath(DOCS);
 
 export default defineConfig({
-  site: 'https://atlas.smolevich.com',
+  site: site.url,
   // Схемы рисуются в сборке и уезжают в HTML готовым SVG: читателю ноль
   // килобайт скриптов, и диаграмма видна без JavaScript. Плата — chromium в
   // CI, он там кешируется между запусками.
@@ -50,13 +51,13 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: 'Pet Project Atlas',
-      logo: { src: './src/assets/atlas-mark.png', alt: 'Pet Project Atlas' },
+      title: site.langs.en.siteName,
+      logo: { src: './src/assets/atlas-mark.png', alt: site.langs.en.siteName },
       favicon: '/favicon.png',
       head: [
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' } },
       ],
-      description: 'How to get your pet project found: demand, search, AI search, content, distribution, analytics, money.',
+      description: site.langs.en.siteDescription,
       editLink: { baseUrl: 'https://github.com/Smolevich/pet-project-atlas/edit/main/' },
       lastUpdated: true,
       defaultLocale: 'root',

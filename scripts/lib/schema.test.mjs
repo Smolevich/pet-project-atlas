@@ -6,6 +6,7 @@ import {
   breadcrumbNode,
   howToNode,
   isoDate,
+  organizationNode,
   pageGraph,
   personNode,
   websiteNode,
@@ -148,4 +149,22 @@ test('контекст один на весь граф — блок в head ос
   const graph = graphOf({ localeRoot: RU, inLanguage: 'ru', page });
   assert.equal(graph['@context'], 'https://schema.org');
   assert.equal(JSON.stringify(graph).match(/@context/g).length, 1);
+});
+
+test('организация: решения по контактам и связям из src/seo/site.json', () => {
+  const org = organizationNode('en');
+  assert.equal(org['@id'], 'https://atlas.smolevich.com/#organization');
+  assert.equal(org.email, 'info@laviolab.com');
+  assert.ok(!('telephone' in org) && !('address' in org));
+  assert.deepEqual(org.founder, { '@id': 'https://laviolab.com/#stanislav' });
+  assert.deepEqual(org.parentOrganization, { '@id': 'https://laviolab.com/#organization' });
+  assert.deepEqual(org.areaServed, [{ '@type': 'Country', name: 'Serbia' }, 'Worldwide']);
+});
+
+test('граф главной содержит организацию, остальные страницы — только ссылку на неё', () => {
+  const home = graphOf({ localeRoot: SITE, inLanguage: 'en', organizationLang: 'en' });
+  assert.ok(typed(home, 'Organization'));
+  const inner = graphOf({ localeRoot: SITE, inLanguage: 'en' });
+  assert.equal(typed(inner, 'Organization'), undefined);
+  assert.deepEqual(typed(inner, 'WebSite').publisher, { '@id': 'https://atlas.smolevich.com/#organization' });
 });

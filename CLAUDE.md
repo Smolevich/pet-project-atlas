@@ -18,6 +18,7 @@ Specifics live in `docs/`. Read the file when its topic comes up, not up front.
 | The plugin | [docs/plugin.md](docs/plugin.md) | no audit engine of our own; command names and install paths break quietly |
 | Checks before a commit | [docs/checks.md](docs/checks.md) | five commands, all must pass, `check:links` only after `build` |
 | Commit messages | [docs/commits.md](docs/commits.md) | English, one line, imperative, prefixed by area |
+| Site parameters | [docs/seo-site-json.md](docs/seo-site-json.md) | meta, OG, JSON-LD values live in `src/seo/site.json`; `check:seo` after `build` |
 | Deploy | [DEPLOY.md](DEPLOY.md) | CI only; build and deploy are separate jobs on purpose |
 | Voice rules in full | [STYLE.md](STYLE.md) | what the linter enforces and why |
 | Contributions | [CONTRIBUTING.md](CONTRIBUTING.md) | workflow and editorial policy for outside pull requests |

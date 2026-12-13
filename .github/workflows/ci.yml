@@ -37,6 +37,8 @@ jobs:
       - run: npm run build
       # Ссылки проверяются по собранному сайту, поэтому только после build.
       - run: npm run check:links
+      # Собранные meta/OG/JSON-LD против src/seo/site.json и разрешение @id.
+      - run: npm run check:seo
       # ZIP для портала OpenAI собирается здесь же: качать его отсюда, не с ноутбука.
       - run: npm run build:chatgpt
       - run: npm run build:mcp

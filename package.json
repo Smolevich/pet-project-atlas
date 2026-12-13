@@ -11,6 +11,7 @@
     "lint:voice": "node scripts/lint-voice.mjs src/content/docs",
     "check:links": "node scripts/check-links.mjs dist",
     "check:types": "astro check",
+    "check:seo": "node scripts/seo-built.check.mjs dist",
     "test": "node --test \"scripts/**/*.test.mjs\" \"mcp/**/*.test.mjs\"",
     "check:skills": "node scripts/check-skill-sources.mjs",
     "build:chatgpt": "node scripts/build-chatgpt-plugin.mjs",

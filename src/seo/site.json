@@ -1,0 +1,63 @@
+{
+  "url": "https://atlas.smolevich.com",
+  "twitterCard": "summary_large_image",
+  "ogImage": { "url": "https://atlas.smolevich.com/og.png", "width": 1200, "height": 630 },
+  "langs": {
+    "en": {
+      "path": "/",
+      "locale": "en",
+      "siteName": "Pet Project Atlas",
+      "siteDescription": "How to get your pet project found: demand, search, AI search, content, distribution, analytics, money.",
+      "orgDescription": "A route from nobody-finds-it to first traffic: demand, indexing, AI search, content, distribution, analytics, money.",
+      "slogan": "A route out of zero traffic",
+      "ogAlt": "Pet Project Atlas — a route out of zero traffic"
+    },
+    "ru": {
+      "path": "/ru/",
+      "locale": "ru",
+      "siteName": "Pet Project Atlas",
+      "orgDescription": "Маршрут от «никто не находит» до первого трафика: спрос, индексация, AI-поиск, контент, дистрибуция, аналитика, деньги.",
+      "slogan": "Маршрут из нулевого трафика",
+      "ogAlt": "Pet Project Atlas — маршрут из нулевого трафика"
+    }
+  },
+  "organization": {
+    "@id": "https://atlas.smolevich.com/#organization",
+    "url": "https://atlas.smolevich.com/",
+    "logo": { "url": "https://atlas.smolevich.com/apple-touch-icon.png", "width": 180, "height": 180 },
+    "image": "https://atlas.smolevich.com/og.png",
+    "email": "info@laviolab.com",
+    "contactPoint": [
+      { "contactType": "feedback", "url": "https://github.com/Smolevich/pet-project-atlas/issues/new" }
+    ],
+    "areaServed": [{ "@type": "Country", "name": "Serbia" }, "Worldwide"],
+    "foundingDate": "2026-08-10",
+    "founder": { "@id": "https://laviolab.com/#stanislav" },
+    "parentOrganization": { "@id": "https://laviolab.com/#organization" },
+    "sameAs": ["https://github.com/Smolevich/pet-project-atlas"],
+    "knowsAbout": [
+      "Search demand research",
+      "Indexing",
+      "AI search visibility (GEO)",
+      "Content",
+      "Distribution",
+      "Analytics and monetization"
+    ]
+  },
+  "person": {
+    "name": "Stanislav Shupilkin",
+    "url": "https://smolevich.com",
+    "affiliation": { "@id": "https://laviolab.com/#organization" },
+    "sameAs": [
+      "https://www.linkedin.com/in/stanislav-shupilkin-59482bb4/",
+      "https://github.com/Smolevich",
+      "https://smolevich.com",
+      "https://t.me/naturalists_notes_st",
+      "https://getmentor.dev/mentor/stanislav-shupilkin-5321",
+      "https://skills.sh/smolevich"
+    ]
+  },
+  "pages": {
+    "article": { "schemaType": "TechArticle" }
+  }
+}
