@@ -28,7 +28,8 @@ const directoryUrl = (url) => (url.endsWith('/') ? url : `${url}/`);
  * Языковая ветка сайта. У каждой свой @id и свой inLanguage: одна сущность с
  * двумя значениями языка — это противоречие, а не двуязычие.
  * Атлас — сайт, а не организация (ревью PP-2271): автор — Стас, издатель —
- * студия LaVioLab по её @id. Описание, картинка и sameAs — только на главной
+ * студия LaVioLab по её @id. Описание, картинка и темы (about) — только на главной;
+ * sameAs нет: репозиторий — исходный код, а не сам ресурс
  * (homeLang), чтобы не повторять их на каждой странице.
  */
 export function websiteNode({ localeRoot, name, inLanguage, homeLang }) {
@@ -40,7 +41,13 @@ export function websiteNode({ localeRoot, name, inLanguage, homeLang }) {
     url: root,
     name,
     inLanguage,
-    ...(homeLang ? { description: site.langs[homeLang].schemaDescription, image: w.image, sameAs: w.sameAs } : {}),
+    ...(homeLang
+      ? {
+          description: site.langs[homeLang].schemaDescription,
+          image: w.image,
+          about: w.about.map((name) => ({ '@type': 'Thing', name })),
+        }
+      : {}),
     author: { '@id': PERSON_ID },
     publisher: w.publisher,
   };

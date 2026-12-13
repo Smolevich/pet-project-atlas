@@ -142,7 +142,9 @@ test('атлас — WebSite без Organization: автор Стас, изда�
   assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
   assert.deepEqual(web.author, { '@id': 'https://smolevich.com/#person' });
   assert.ok(!('parentOrganization' in web));
-  assert.ok(web.description && web.image && web.sameAs.length);
+  assert.ok(web.description && web.image);
+  assert.equal(web.about.length, 6);
+  assert.ok(!('sameAs' in web), 'source-code repo is not the resource');
 });
 
 test('описание сайта — только на главной, остальные страницы без него', () => {
