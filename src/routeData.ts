@@ -13,6 +13,7 @@ import { getCollection } from 'astro:content';
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { siteHeadTags } from '../scripts/lib/head.mjs';
 import { markdownLink } from '../scripts/lib/markdown-pages.mjs';
+import { openGraphTags } from '../scripts/lib/og.mjs';
 import {
   dropUnwrittenAlternates,
   hasRussianVersion,
@@ -42,12 +43,17 @@ export const onRequest = defineRouteMiddleware((context) => {
 
   route.head = siteHeadTags(route.head, { notFound: route.entry.id === '404' });
 
+  // Articles are the docs pages; the home pages (splash), the 404 and the legal pages are not.
+  const isDocPage = DOC_IDS.has(pageId(route.entry.id));
+  const website = route.entry.data.template === 'splash' || !isDocPage || route.entry.id === '404';
+  // A fallback page carries English text and points at the English original, so it shares its card.
+  route.head = openGraphTags(route.head, { lang: route.entryMeta.lang, website });
+
   // A Markdown twin only for a written page of the docs collection that search engines may index:
   // not the 404, not an untranslated fallback, not noindex, not the legal pages in src/pages.
   const canonical = route.head.find((t) => t.tag === 'link' && t.attrs?.rel === 'canonical')?.attrs?.href;
   const closed = route.head.some((t) => t.tag === 'meta' && t.attrs?.name === 'robots' && String(t.attrs.content).includes('noindex'));
-  const fromDocs = DOC_IDS.has(pageId(route.entry.id));
-  if (fromDocs && !isFallback && !closed && route.entry.id !== '404' && typeof canonical === 'string') {
+  if (isDocPage && !isFallback && !closed && route.entry.id !== '404' && typeof canonical === 'string') {
     route.head.push(markdownLink(canonical));
   }
 

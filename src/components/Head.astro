@@ -56,7 +56,6 @@ function howToSteps(
   return steps;
 }
 
-const langConfig = site.langs[route.lang as keyof typeof site.langs] ?? site.langs.en;
 const localeRoot = siteUrl ? new URL(route.siteTitleHref, siteUrl).href : null;
 // Описание сайта (description, image, sameAs) — только на главной каждого языка.
 const isHome = Boolean(localeRoot && typeof canonical === 'string' && new URL(canonical).pathname === new URL(localeRoot).pathname);
@@ -87,10 +86,7 @@ if (siteUrl && typeof canonical === 'string') {
 // `<` внутри JSON закрыл бы <script> раньше времени, если он попадёт в описание.
 const json = graph && JSON.stringify(graph).replaceAll('<', '\\u003c');
 
-// Карточка для соцсетей. Без og:image ссылка на атлас разворачивается голым
-// текстом, а расходится он ровно ссылками — в телеграме, в X, в личных
-// сообщениях. Картинка одна на весь сайт: своя на каждую страницу требует
-// рендера на сборке, а выигрыш там уже небольшой.
+// Карточка для соцсетей: og:image и остальные og-теги ставит src/routeData.ts, здесь только twitter:image.
 const ogImage = site.ogImage;
 
 // Публичный токен сниппета Cloudflare Web Analytics, не секрет: он виден в HTML.
@@ -100,10 +96,6 @@ const cfBeacon = JSON.stringify({ token: CF_BEACON_TOKEN });
 
 <Default />
 
-<meta property="og:image" content={ogImage.url} />
-<meta property="og:image:width" content={String(ogImage.width)} />
-<meta property="og:image:height" content={String(ogImage.height)} />
-<meta property="og:image:alt" content={langConfig.ogAlt} />
 {/* twitter:card Starlight ставит сам (summary_large_image, сверяется тестом), второй такой же тег лишний. */}
 <meta name="twitter:image" content={ogImage.url} />
 

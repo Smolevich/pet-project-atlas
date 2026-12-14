@@ -62,12 +62,33 @@ for (const file of htmlFiles(dist)) {
     if (href !== studioHome) fail(rel, `ссылка на студию ${href}, ожидалось ${studioHome}`);
   }
 
+  // Язык карточки — язык текста: fallback-страница под /ru/ отдаёт английский и ведёт og:url на оригинал.
+  const ogUrl = meta(html, 'property', 'og:url');
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  if (ogUrl !== canonical) fail(rel, `og:url ${ogUrl} != canonical ${canonical}`);
+  const card = site.langs[ogUrl && new URL(ogUrl).pathname.startsWith('/ru/') ? 'ru' : 'en'];
+  const alternates = [...html.matchAll(/<link rel="alternate" hreflang="(\w+)"/g)]
+    .map(([, h]) => h)
+    .filter((h) => h in site.langs && site.langs[h] !== card)
+    .map((h) => site.langs[h].ogLocale);
+  const gotAlternates = [...html.matchAll(/<meta property="og:locale:alternate" content="([^"]*)"/g)].map(([, v]) => v);
+  if (JSON.stringify(gotAlternates) !== JSON.stringify(alternates)) {
+    fail(rel, `og:locale:alternate ${gotAlternates} != ${alternates}`);
+  }
+  const isHomePage = rel === 'index.html' || rel === 'ru/index.html';
+  if (isHomePage && meta(html, 'property', 'og:title') !== html.match(/<title>([^<]*)<\/title>/)?.[1]) {
+    fail(rel, 'og:title главной расходится с <title>');
+  }
+  if (isHomePage && meta(html, 'property', 'og:type') !== 'website') fail(rel, 'og:type главной не website');
+
   const og = site.ogImage;
   for (const [attr, name, want] of [
-    ['property', 'og:image', og.url],
+    ['property', 'og:image', card.ogImage],
+    ['property', 'og:image:type', og.type],
     ['property', 'og:image:width', String(og.width)],
     ['property', 'og:image:height', String(og.height)],
-    ['property', 'og:image:alt', lang.ogAlt],
+    ['property', 'og:image:alt', card.ogAlt],
+    ['property', 'og:locale', card.ogLocale],
     ['name', 'twitter:image', og.url],
     ['name', 'twitter:card', site.twitterCard],
     ['property', 'og:site_name', lang.siteName],
