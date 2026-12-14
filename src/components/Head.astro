@@ -57,7 +57,7 @@ function howToSteps(
 }
 
 const localeRoot = siteUrl ? new URL(route.siteTitleHref, siteUrl).href : null;
-// Описание сайта (description, image, sameAs) — только на главной каждого языка.
+// Компактный узел студии — только на главной каждого языка.
 const isHome = Boolean(localeRoot && typeof canonical === 'string' && new URL(canonical).pathname === new URL(localeRoot).pathname);
 
 let graph = null;
@@ -66,7 +66,6 @@ if (siteUrl && typeof canonical === 'string') {
     siteRoot: siteUrl.href,
     localeRoot: new URL(route.siteTitleHref, siteUrl).href,
     siteName: route.siteTitle,
-    inLanguage: route.lang,
     homeLang: isHome && !route.isFallback ? route.lang in site.langs ? route.lang : 'en' : undefined,
     page: isArticle
       ? {
