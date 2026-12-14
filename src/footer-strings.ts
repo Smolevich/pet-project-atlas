@@ -20,6 +20,8 @@ export type FooterStrings = {
   termsHref: string;
   /** Подпись перед ссылкой на студию: атлас — информационный проект, студия его издаёт. */
   publishedBy: string;
+  /** Главная студии на языке читателя; JSON-LD и llms.txt держат корневой адрес. */
+  studioHref: string;
   /** Заголовок блока источников. */
   sources: string;
   /** Пометка у собственного замера: публичной ссылки у него нет. */
@@ -91,6 +93,7 @@ const EN: FooterStrings = {
   terms: 'Terms of use',
   termsHref: '/terms/',
   publishedBy: 'Published by',
+  studioHref: 'https://laviolab.com/',
   sources: 'Sources',
   ownMeasurement: 'own measurement',
   figuresRead: 'Figures on this page were read on',
@@ -110,6 +113,7 @@ const RU: FooterStrings = {
   terms: 'Условия использования',
   termsHref: '/ru/terms/',
   publishedBy: 'Издатель —',
+  studioHref: 'https://laviolab.com/ru/',
   sources: 'Источники',
   ownMeasurement: 'свой замер',
   figuresRead: 'Цифры на странице сняты',
