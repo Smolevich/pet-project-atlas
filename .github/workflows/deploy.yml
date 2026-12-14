@@ -147,7 +147,7 @@ jobs:
             sudo nginx -t
             sudo systemctl reload nginx
             sleep 1
-            curl -fsS -H "Host: atlas.smolevich.com" http://127.0.0.1/ | grep -q "a route out of zero traffic"
+            curl -fsS -H "Host: atlas.smolevich.com" http://127.0.0.1/ | grep -q "How to Launch and Grow a Digital Product"
             curl -fsS -H "Host: atlas.smolevich.com" -H "Content-Type: application/json" \
               -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' http://127.0.0.1/mcp | grep -q '"search_playbook"'
             curl -fsS -o /dev/null -H "Host: atlas.smolevich.com" http://127.0.0.1/.well-known/openai-apps-challenge

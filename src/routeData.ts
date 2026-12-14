@@ -11,6 +11,7 @@
 
 import { getCollection } from 'astro:content';
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
+import { siteHeadTags } from '../scripts/lib/head.mjs';
 import {
   dropUnwrittenAlternates,
   hasRussianVersion,
@@ -33,6 +34,8 @@ export const onRequest = defineRouteMiddleware((context) => {
   });
 
   if (isFallback) route.head = pointAtOriginal(route.head);
+
+  route.head = siteHeadTags(route.head, { notFound: route.entry.id === '404' });
 
   // Starlight links the site title to "/ru"; the server answers that with a 301 to "/ru/",
   // so every Russian page sent crawlers into a redirect.
