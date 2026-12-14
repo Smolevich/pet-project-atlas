@@ -42,6 +42,12 @@ for (const file of htmlFiles(dist)) {
   const isRu = rel === 'ru/index.html' || rel.startsWith('ru/');
   const lang = site.langs[isRu ? 'ru' : 'en'];
 
+  // Видимая ссылка на главную студии: русские страницы ведут на /ru/, английские на корень.
+  const studioHome = isRu ? 'https://laviolab.com/ru/' : 'https://laviolab.com/';
+  for (const [, href] of html.matchAll(/href="(https:\/\/laviolab\.com(?:\/ru)?\/)"/g)) {
+    if (href !== studioHome) fail(rel, `ссылка на студию ${href}, ожидалось ${studioHome}`);
+  }
+
   const og = site.ogImage;
   for (const [attr, name, want] of [
     ['property', 'og:image', og.url],
