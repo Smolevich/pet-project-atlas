@@ -89,7 +89,7 @@ for (const file of htmlFiles(dist)) {
     ['property', 'og:image:height', String(og.height)],
     ['property', 'og:image:alt', card.ogAlt],
     ['property', 'og:locale', card.ogLocale],
-    ['name', 'twitter:image', og.url],
+    ['name', 'twitter:image', card.ogImage],
     ['name', 'twitter:card', site.twitterCard],
     ['property', 'og:site_name', lang.siteName],
   ]) {

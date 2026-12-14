@@ -48,6 +48,8 @@ export function openGraphTags(head, { lang, website }) {
     og('og:image:width', String(site.ogImage.width)),
     og('og:image:height', String(site.ogImage.height)),
     og('og:image:alt', conf.ogAlt),
+    // Same file as og:image: X reads twitter:image first, so a Russian page must not show the English card there.
+    { tag: 'meta', attrs: { name: 'twitter:image', content: conf.ogImage } },
   ];
   if (urlAt === -1) return [...kept, ...fixed, ...added];
   return [...kept.slice(0, urlAt), ...fixed, ...kept.slice(urlAt), ...added];

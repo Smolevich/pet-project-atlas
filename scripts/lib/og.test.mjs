@@ -80,3 +80,11 @@ test('og:url and og:site_name pass through untouched', () => {
   const head = openGraphTags(home, { lang: 'en', website: true });
   assert.deepEqual([og(head, 'og:url'), og(head, 'og:site_name')], [['https://example.test/x/'], [site.langs.en.siteName]]);
 });
+
+test('twitter:image is the same file as og:image on every language version', () => {
+  const twitter = (head) => head.filter((t) => t.attrs?.name === 'twitter:image').map((t) => t.attrs.content);
+  for (const [head, lang] of [[home, 'en'], [ruChapter, 'ru']]) {
+    const tagged = openGraphTags(head, { lang, website: false });
+    assert.deepEqual(twitter(tagged), og(tagged, 'og:image'));
+  }
+});
