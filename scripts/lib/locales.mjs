@@ -26,7 +26,7 @@ const RU_ROOT = `/${RU}/`;
  * из astro:content, коллекция ему доступна, а путь до src после сборки уже нет.
  */
 export function docUrlPath(file) {
-  const slug = file.replace(/\.mdx?$/, '').replace(/(?:^|\/)index$/, '');
+  const slug = file.replace(/\.(?:mdx?|astro)$/, '').replace(/(?:^|\/)index$/, '');
   return slug ? `/${slug}/` : '/';
 }
 
@@ -70,12 +70,25 @@ export function readDocFiles(docsDir) {
   return markdownFiles(docsDir instanceof URL ? fileURLToPath(docsDir) : docsDir);
 }
 
-function markdownFiles(dir, prefix = '') {
+/**
+ * Страницы-компоненты из src/pages относительно этого каталога. Перевод
+ * такой страницы (ru/terms.astro) — тоже написанный перевод: без этого её
+ * адрес принимался за fallback и выпадал из sitemap.
+ */
+export function readAstroPageFiles(pagesDir) {
+  return filesMatching(pagesDir instanceof URL ? fileURLToPath(pagesDir) : pagesDir, /\.astro$/);
+}
+
+function markdownFiles(dir) {
+  return filesMatching(dir, /\.mdx?$/);
+}
+
+function filesMatching(dir, pattern, prefix = '') {
   const files = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const name = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) files.push(...markdownFiles(path.join(dir, entry.name), name));
-    else if (/\.mdx?$/.test(entry.name)) files.push(name);
+    if (entry.isDirectory()) files.push(...filesMatching(path.join(dir, entry.name), pattern, name));
+    else if (pattern.test(entry.name)) files.push(name);
   }
   return files;
 }
