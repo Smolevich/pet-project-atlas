@@ -21,6 +21,7 @@ export function siteHeadTags(head, { notFound = false } = {}) {
     meta({ name: 'theme-color', media: '(prefers-color-scheme: light)', content: site.themeColor.light }),
     meta({ name: 'theme-color', media: '(prefers-color-scheme: dark)', content: site.themeColor.dark }),
     meta({ name: 'author', content: site.author }),
+    { tag: 'link', attrs: { rel: 'describedby', href: `${site.url}/llms.txt` } },
   );
   if (!hasRobots) out.push(meta({ name: 'robots', content: site.robots }));
   return out;

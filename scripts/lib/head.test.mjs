@@ -23,6 +23,11 @@ test('the Starlight shortcut icon becomes rel="icon" with its real size', () => 
   assert.deepEqual(head[0].attrs, { rel: 'icon', href: '/favicon.png', type: 'image/png', sizes: '48x48' });
 });
 
+test('the head points at llms.txt with rel=describedby and has no llms-full link', () => {
+  const links = siteHeadTags([]).filter((t) => /llms/.test(t.attrs?.href ?? ''));
+  assert.deepEqual(links.map((t) => t.attrs), [{ rel: 'describedby', href: `${site.url}/llms.txt` }]);
+});
+
 test('theme-color follows the light and dark schemes', () => {
   const colors = siteHeadTags([]).filter((t) => t.attrs?.name === 'theme-color').map((t) => [t.attrs.media, t.attrs.content]);
   assert.deepEqual(colors, [
