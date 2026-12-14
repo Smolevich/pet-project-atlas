@@ -53,7 +53,7 @@ one.
 ## Checking it worked
 
 - `gh run list --repo Smolevich/pet-project-atlas --limit 5` — latest run should be green.
-- `curl -fsS https://atlas.smolevich.com/ | grep "a route out of zero traffic"` — confirms
+- `curl -fsS https://atlas.smolevich.com/ | grep "How to Launch and Grow a Digital Product"` — confirms
   nginx is serving the current build, not a stale one.
 - `curl -fsS -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' https://atlas.smolevich.com/mcp`
   — lists the four MCP tools.
