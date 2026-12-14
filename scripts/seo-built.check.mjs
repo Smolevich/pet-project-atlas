@@ -47,6 +47,11 @@ for (const file of htmlFiles(dist)) {
   if (twin && !(twin.startsWith(`${site.url}/`) && existsSync(join(dist, new URL(twin).pathname)))) {
     fail(rel, `Markdown-копия ${twin} не собрана или адрес не абсолютный`);
   }
+  // Маячок Cloudflare Web Analytics: ровно один на странице и обязательно с defer.
+  const beacons = html.match(/<script\b[^>]*static\.cloudflareinsights\.com\/beacon\.min\.js[^>]*>/g) ?? [];
+  if (html.includes('og:title') && (beacons.length !== 1 || !/\sdefer(\s|=|>)/.test(beacons[0]))) {
+    fail(rel, `маячок Cloudflare: ${beacons.length} шт., ожидался один с defer`);
+  }
   if (!html.includes('og:title')) continue; // редиректы и служебные страницы без head сайта
   const isRu = rel === 'ru/index.html' || rel.startsWith('ru/');
   const lang = site.langs[isRu ? 'ru' : 'en'];
