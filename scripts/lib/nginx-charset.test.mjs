@@ -15,3 +15,8 @@ test('the charset reaches plain text and Markdown', () => {
   const types = directive('charset_types')?.split(/\s+/) ?? [];
   for (const type of ['text/plain', 'text/markdown']) assert.ok(types.includes(type), type);
 });
+
+test('Markdown twins of the pages go out as text/markdown', () => {
+  const block = conf.match(/location ~ \\\.md\$ \{([^}]*\})/)?.[1] ?? '';
+  assert.match(block, /types \{ text\/markdown md; \}/);
+});

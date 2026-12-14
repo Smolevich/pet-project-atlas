@@ -89,7 +89,7 @@ function literal(expression) {
   return new Function(`return (${expression});`)();
 }
 
-const COMPONENTS = {
+export const COMPONENTS = {
   // Скриншот в текстовом файле не виден, а пересказ его alt-текста — служебный
   // плейсхолдер, который правила очистки запрещают. Подпись к нему остаётся.
   Image: () => '',
@@ -123,13 +123,13 @@ function stripHtml(text) {
     .replace(/<br\s*\/?>/g, ' ');
 }
 
-function expandComponents(text) {
+function expandComponents(text, components) {
   let result = '';
   let cursor = 0;
   const open = /<([A-Z][A-Za-z]*)\b/g;
   let match;
   while ((match = open.exec(text))) {
-    const render = COMPONENTS[match[1]];
+    const render = components[match[1]];
     if (!render) throw new Error(`llms-full: не знаю, как развернуть компонент <${match[1]}>`);
     const end = tagEnd(text, match.index);
     result += text.slice(cursor, match.index) + render(attributes(text.slice(match.index, end)));
@@ -139,9 +139,9 @@ function expandComponents(text) {
   return result + text.slice(cursor);
 }
 
-function convertProse(text, site) {
+function convertProse(text, site, components) {
   const withoutImports = text.replace(/^import\s[^\n]*\n/gm, '');
-  const lines = stripHtml(expandComponents(withoutImports))
+  const lines = stripHtml(expandComponents(withoutImports, components))
     .split('\n')
     .map((line) => (line.trim() ? line : ''));
   return absoluteLinks(lines.join('\n'), site);
@@ -155,10 +155,11 @@ function cleanCode(block) {
 
 /**
  * Тело страницы в чистый Markdown. Блоки кода не трогаются (кроме переносов в
- * mermaid): внутри них `<Foo` и ссылки — пример, а не разметка.
+ * mermaid): внутри них `<Foo` и ссылки — пример, а не разметка. `components` —
+ * свой набор развёрток, когда текст страницы не английский.
  */
-export function mdxToMarkdown(body, site) {
-  return outsideFences(body, (part) => convertProse(part, site), cleanCode)
+export function mdxToMarkdown(body, site, components = COMPONENTS) {
+  return outsideFences(body, (part) => convertProse(part, site, components), cleanCode)
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

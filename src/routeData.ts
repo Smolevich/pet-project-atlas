@@ -12,6 +12,7 @@
 import { getCollection } from 'astro:content';
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { siteHeadTags } from '../scripts/lib/head.mjs';
+import { markdownLink } from '../scripts/lib/markdown-pages.mjs';
 import {
   dropUnwrittenAlternates,
   hasRussianVersion,
@@ -22,7 +23,11 @@ import {
 // Русские страницы-компоненты (src/pages/ru/terms.astro) — такие же переводы,
 // как документы коллекции: им нужна та же пара hreflang, что в sitemap.
 const RU_PAGES = Object.keys(import.meta.glob('./pages/ru/**/*.astro')).map((file) => file.replace('./pages/', ''));
-const WRITTEN = writtenTranslations([...(await getCollection('docs')).map((entry) => entry.id), ...RU_PAGES]);
+const DOCS = (await getCollection('docs')).map((entry) => entry.id);
+const WRITTEN = writtenTranslations([...DOCS, ...RU_PAGES]);
+// Route data names the home page '' where the collection says 'index'.
+const pageId = (id: string) => id.replace(/(^|\/)index$/, '');
+const DOC_IDS = new Set(DOCS.map(pageId));
 
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
@@ -36,6 +41,18 @@ export const onRequest = defineRouteMiddleware((context) => {
   if (isFallback) route.head = pointAtOriginal(route.head);
 
   route.head = siteHeadTags(route.head, { notFound: route.entry.id === '404' });
+
+  // A Markdown twin only for a written page of the docs collection that search engines may index:
+  // not the 404, not an untranslated fallback, not noindex, not the legal pages in src/pages.
+  const canonical = route.head.find((t) => t.tag === 'link' && t.attrs?.rel === 'canonical')?.attrs?.href;
+  const closed = route.head.some((t) => t.tag === 'meta' && t.attrs?.name === 'robots' && String(t.attrs.content).includes('noindex'));
+  const fromDocs = DOC_IDS.has(pageId(route.entry.id));
+  if (fromDocs && !isFallback && !closed && route.entry.id !== '404' && typeof canonical === 'string') {
+    route.head.push(markdownLink(canonical));
+  }
+
+  // The generator tags advertise the exact Astro and Starlight versions and nothing reads them.
+  route.head = route.head.filter((t) => !(t.tag === 'meta' && t.attrs?.name === 'generator'));
 
   // Starlight links the site title to "/ru"; the server answers that with a 301 to "/ru/",
   // so every Russian page sent crawlers into a redirect.
