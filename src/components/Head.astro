@@ -92,6 +92,10 @@ const json = graph && JSON.stringify(graph).replaceAll('<', '\\u003c');
 // сообщениях. Картинка одна на весь сайт: своя на каждую страницу требует
 // рендера на сборке, а выигрыш там уже небольшой.
 const ogImage = site.ogImage;
+
+// Публичный токен сниппета Cloudflare Web Analytics, не секрет: он виден в HTML.
+const CF_BEACON_TOKEN = 'adc84572415740bf8cb62f16f40a16b4';
+const cfBeacon = JSON.stringify({ token: CF_BEACON_TOKEN });
 ---
 
 <Default />
@@ -109,3 +113,6 @@ const ogImage = site.ogImage;
   // The site's visit counter on every page: src/scripts/site-counter.ts; what it records is on /privacy/.
   import '../scripts/site-counter';
 </script>
+
+{/* is:inline — сборщик не должен переписывать тег; defer — первый экран маячка не ждёт. */}
+<script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={cfBeacon}></script>
