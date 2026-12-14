@@ -48,6 +48,39 @@ function graphOf(html) {
   return raw ? JSON.parse(raw)['@graph'] : null;
 }
 
+// Узел страницы (PP-2295): ровно один на страницу. FAQPage-секции с #faq и без url — не он.
+const PAGE_TYPES = new Set(['WebPage', 'AboutPage', 'ProfilePage', 'CollectionPage']);
+const isPageNode = (n) => PAGE_TYPES.has(n['@type']) || (/Page$/.test(n['@type']) && 'url' in n);
+const unescape = (text) => text.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+
+function checkPageNode(rel, html, graph, canonical) {
+  const nodes = allLdNodes(html).filter(isPageNode);
+  if (rel === '404.html') return nodes.length && fail(rel, 'у 404 нет страницы, которую описывать');
+  if (nodes.length !== 1) return fail(rel, `узел страницы: ${nodes.length} шт., ожидался один`);
+  const node = nodes[0];
+  const title = unescape(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+  const want = {
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    description: unescape(meta(html, 'name', 'description') ?? ''),
+    inLanguage: html.match(/<html lang="([^"]+)"/)?.[1],
+  };
+  for (const [k, v] of Object.entries(want)) {
+    if (node[k] !== v) fail(rel, `WebPage.${k} ${JSON.stringify(node[k])} != ${JSON.stringify(v)}`);
+  }
+  if (!title.startsWith(node.name)) fail(rel, `WebPage.name «${node.name}» не из <title> «${title}»`);
+  if (JSON.stringify(node.isPartOf) !== JSON.stringify({ '@id': expectedWebsite['@id'] })) fail(rel, 'WebPage.isPartOf не ведёт на #website');
+  // Ссылки узла страницы разрешаются в графе этой же страницы, а не где-то на сайте.
+  const here = new Set(graph.map((n) => n['@id']));
+  for (const key of ['mainEntity', 'breadcrumb', 'primaryImageOfPage']) {
+    const id = node[key]?.['@id'];
+    if (id && !here.has(id)) fail(rel, `WebPage.${key} ${id} не определён на этой странице`);
+  }
+  const article = graph.find((n) => n['@type'] === site.pages.article.schemaType);
+  if (article && node.mainEntity?.['@id'] !== article['@id']) fail(rel, 'WebPage.mainEntity не ведёт на статью страницы');
+  if (node.dateModified !== article?.dateModified) fail(rel, 'WebPage.dateModified расходится с датой статьи');
+}
+
 const defined = new Set();
 const refs = [];
 const collectRefs = (node, file) => {
@@ -140,6 +173,7 @@ for (const file of htmlFiles(dist)) {
       fail(rel, `${node['@type']}.isPartOf ${JSON.stringify(node.isPartOf)} не ведёт на ${expectedWebsite['@id']}`);
     }
   }
+  checkPageNode(rel, html, graph, canonical);
   collectRefs(graph, rel);
 }
 
