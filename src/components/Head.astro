@@ -5,7 +5,8 @@
 // Блок один и лежит в head — там же, где страница советует его держать:
 // микроданные, размазанные по вёрстке, тихо ломаются на первом же редизайне.
 import Default from '@astrojs/starlight/components/Head.astro';
-import { isoDate, pageGraph } from '../../scripts/lib/schema.mjs';
+import { ogTitle } from '../../scripts/lib/og.mjs';
+import { isoDate, pageGraph, routeTopics } from '../../scripts/lib/schema.mjs';
 import { SECTIONS } from '../../scripts/lib/sections.mjs';
 import site from '../seo/site.json';
 
@@ -57,7 +58,7 @@ function howToSteps(
 }
 
 const localeRoot = siteUrl ? new URL(route.siteTitleHref, siteUrl).href : null;
-// Компактный узел студии — только на главной каждого языка.
+// Главная каждого языка: компактный узел студии и темы страницы вместо статьи.
 const isHome = Boolean(localeRoot && typeof canonical === 'string' && new URL(canonical).pathname === new URL(localeRoot).pathname);
 
 let graph = null;
@@ -67,6 +68,15 @@ if (siteUrl && typeof canonical === 'string') {
     localeRoot: new URL(route.siteTitleHref, siteUrl).href,
     siteName: route.siteTitle,
     homeLang: isHome && !route.isFallback ? route.lang in site.langs ? route.lang : 'en' : undefined,
+    // У 404 нет страницы по адресу из canonical: описывать нечего.
+    webPage: route.entry.id === '404' ? null : {
+      url: canonical,
+      // Тот же текст, что og:title: <title> без суффикса с именем сайта.
+      name: ogTitle(route.head, route.siteTitle) ?? route.entry.data.title,
+      description: route.entry.data.description,
+      inLanguage: route.entryMeta.lang,
+      about: isHome ? routeTopics(route.entryMeta.lang) : undefined,
+    },
     page: isArticle
       ? {
           url: canonical,

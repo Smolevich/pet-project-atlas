@@ -6,6 +6,7 @@ import {
   howToNode,
   isoDate,
   pageGraph,
+  routeTopics,
   websiteNode,
 } from './schema.mjs';
 
@@ -27,7 +28,13 @@ const page = {
   ],
 };
 
-const graphOf = (options) => pageGraph({ siteRoot: SITE, siteName: 'Pet Project Atlas', ...options });
+const webPage = {
+  url: page.url,
+  name: page.headline,
+  description: page.description,
+  inLanguage: 'en',
+};
+const graphOf = (options) => pageGraph({ siteRoot: SITE, siteName: 'Pet Project Atlas', webPage, ...options });
 const typed = (graph, type) => graph['@graph'].find((node) => node['@type'] === type);
 
 test('автор — внешний узел smolevich.com, своего Person в графе нет', () => {
@@ -136,7 +143,7 @@ test('страница с hero остаётся без статьи, но с с�
   const graph = graphOf({ localeRoot: SITE, page: null });
   assert.deepEqual(
     graph['@graph'].map((node) => node['@type']),
-    ['WebSite'],
+    ['WebSite', 'WebPage'],
   );
 });
 
@@ -165,4 +172,56 @@ test('атлас — WebSite без Organization: автор Стас, изда�
   assert.deepEqual(home['@graph'].find((n) => n['@id'] === 'https://laviolab.com/#organization'),
     { '@type': 'Organization', '@id': 'https://laviolab.com/#organization', name: 'LaVioLab', url: 'https://laviolab.com/' });
   assert.ok(!('sameAs' in web), 'source-code repo is not the resource');
+});
+
+const ruHome = { url: RU, name: 'Pet Project Atlas', description: 'Руководство.', inLanguage: 'ru', about: routeTopics('ru') };
+const pageNodes = (graph) => graph['@graph'].filter((node) => /Page$/.test(node['@type']));
+
+test('у каждой страницы ровно один узел страницы с собственным @id от canonical', () => {
+  for (const graph of [graphOf({ localeRoot: SITE, page }), graphOf({ localeRoot: RU, homeLang: 'ru', webPage: ruHome })]) {
+    const nodes = pageNodes(graph);
+    assert.equal(nodes.length, 1);
+    assert.equal(nodes[0]['@id'], `${nodes[0].url}#webpage`);
+  }
+});
+
+test('страница статьи: язык строкой, сайт по @id, главная сущность — статья', () => {
+  const node = typed(graphOf({ localeRoot: SITE, page }), 'WebPage');
+  assert.deepEqual(
+    { url: node.url, name: node.name, inLanguage: node.inLanguage, isPartOf: node.isPartOf, mainEntity: node.mainEntity },
+    {
+      url: page.url,
+      name: page.headline,
+      inLanguage: 'en',
+      isPartOf: { '@id': 'https://atlas.smolevich.com/#website' },
+      mainEntity: { '@id': `${page.url}#article` },
+    },
+  );
+});
+
+test('все @id, на которые ссылается узел страницы, определены в том же графе', () => {
+  const graph = graphOf({ localeRoot: SITE, page });
+  const defined = new Set(graph['@graph'].map((node) => node['@id']));
+  const node = typed(graph, 'WebPage');
+  for (const key of ['isPartOf', 'mainEntity', 'breadcrumb']) assert.ok(defined.has(node[key]['@id']), key);
+});
+
+test('дата страницы — та же updated, что у статьи, и без неё не появляется', () => {
+  assert.equal(typed(graphOf({ localeRoot: SITE, page }), 'WebPage').dateModified, '2026-08-10');
+  const undated = graphOf({ localeRoot: SITE, page: { ...page, dateModified: undefined } });
+  assert.equal('dateModified' in typed(undated, 'WebPage'), false);
+});
+
+test('главная без статьи: темы на языке страницы, без mainEntity, крошек, даты и картинки', () => {
+  const node = typed(graphOf({ localeRoot: RU, homeLang: 'ru', webPage: ruHome }), 'WebPage');
+  assert.deepEqual(node.about.map((topic) => [topic['@type'], topic.name]).slice(0, 2), [['Thing', 'Спрос'], ['Thing', 'Индексация']]);
+  for (const key of ['mainEntity', 'breadcrumb', 'dateModified', 'primaryImageOfPage']) assert.equal(key in node, false, key);
+});
+
+test('темы главной — семь шагов маршрута без номеров', () => {
+  assert.deepEqual(routeTopics('en'), ['Demand', 'Indexing', 'AI search', 'Content', 'Distribution', 'Analytics', 'Money']);
+});
+
+test('404 остаётся без узла страницы: по его canonical ничего нет', () => {
+  assert.deepEqual(pageNodes(graphOf({ localeRoot: SITE, webPage: null })), []);
 });

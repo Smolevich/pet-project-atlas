@@ -1,5 +1,5 @@
 /**
- * JSON-LD атласа одним графом: сайт, автор, статья, хлебные крошки и процедура.
+ * JSON-LD атласа одним графом: сайт, страница, статья, хлебные крошки и процедура.
  * Чистая часть — на вход данные страницы, на выход объект. Рендер — в
  * src/components/Head.astro.
  *
@@ -12,6 +12,7 @@
  */
 
 import site from '../../src/seo/site.json' with { type: 'json' };
+import { SECTIONS } from './sections.mjs';
 
 const CONTEXT = 'https://schema.org';
 
@@ -118,24 +119,60 @@ export function howToNode({ url, headline, description, inLanguage, steps }) {
 }
 
 /**
- * Граф одной страницы. `page` опускается там, где статьи нет, — на главной с
- * hero и на 404: у них нет ни текста процедуры, ни даты.
+ * Темы главной — нумерованные разделы маршрута, которые она показывает картой и
+ * карточками, на языке страницы и без номера шага: номер — порядок, а не тема.
  */
-export function pageGraph({ siteRoot, localeRoot, siteName, page, homeLang }) {
+export function routeTopics(lang) {
+  return SECTIONS.filter((section) => /^\d+\. /.test(section.label)).map((section) =>
+    (lang === 'ru' ? section.ru : section.label).replace(/^\d+\. /, ''),
+  );
+}
+
+/**
+ * Узел самой страницы (ТЗ PP-2295): один на каждую языковую версию, url — её canonical.
+ * Главная сущность — статья страницы, если она есть; у витрины без статьи только темы.
+ * Картинки нет: og-карточка — превью для соцсетей, а не изображение содержания.
+ * dateModified — та же дата из `updated:`, что у статьи; без неё даты нет вовсе.
+ */
+export function webPageNode({ url, name, description, inLanguage, about, siteRoot, article, breadcrumb }) {
+  return {
+    '@type': 'WebPage',
+    '@id': idAt(url, 'webpage'),
+    url,
+    name,
+    ...(description ? { description } : {}),
+    inLanguage,
+    isPartOf: { '@id': idAt(directoryUrl(siteRoot), 'website') },
+    ...(article ? { mainEntity: { '@id': article['@id'] } } : {}),
+    ...(!article && about?.length ? { about: about.map((topic) => ({ '@type': 'Thing', name: topic })) } : {}),
+    ...(breadcrumb ? { breadcrumb: { '@id': breadcrumb['@id'] } } : {}),
+    ...(article?.dateModified ? { dateModified: article.dateModified } : {}),
+  };
+}
+
+/**
+ * Граф одной страницы. `page` опускается там, где статьи нет, — на главной с
+ * hero и на 404: у них нет ни текста процедуры, ни даты. `webPage` нет только у 404.
+ */
+export function pageGraph({ siteRoot, localeRoot, siteName, webPage, page, homeLang }) {
   const graph = [
     websiteNode({ siteRoot, name: siteName }),
     // Компактный узел студии — одинаковый на всех наших сайтах; полный — только на laviolab.com.
     ...(homeLang ? [site.website.studio] : []),
   ];
+  const article = page ? articleNode({ ...page, siteRoot }) : null;
+  const breadcrumb = page
+    ? breadcrumbNode({
+        url: page.url,
+        headline: page.headline,
+        localeRoot,
+        siteName,
+        section: page.section,
+      })
+    : null;
+  if (webPage) graph.push(webPageNode({ ...webPage, siteRoot, article, breadcrumb }));
   if (page) {
-    graph.push(articleNode({ ...page, siteRoot }));
-    graph.push(breadcrumbNode({
-      url: page.url,
-      headline: page.headline,
-      localeRoot,
-      siteName,
-      section: page.section,
-    }));
+    graph.push(article, breadcrumb);
     const howTo = howToNode(page);
     if (howTo) graph.push(howTo);
   }
