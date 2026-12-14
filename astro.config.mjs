@@ -57,6 +57,8 @@ export default defineConfig({
       favicon: '/favicon.png',
       head: [
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' } },
+        { tag: 'meta', attrs: { name: 'msvalidate.01', content: '5F55D7A2152CCFDADEF688126E19B462' } },
+        { tag: 'meta', attrs: { name: 'yandex-verification', content: '5a0a34dd5c082d1a' } },
       ],
       description: site.langs.en.siteDescription,
       editLink: { baseUrl: 'https://github.com/Smolevich/pet-project-atlas/edit/main/' },
