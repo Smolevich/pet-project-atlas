@@ -20,6 +20,29 @@ function htmlFiles(dir) {
 const meta = (html, attr, name) =>
   html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
 
+// Все узлы из всех блоков ld+json страницы: FAQ пишет свой блок в теле.
+function allLdNodes(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap(([, raw]) => {
+    const data = JSON.parse(raw);
+    return data['@graph'] ?? [data];
+  });
+}
+
+const w = site.website;
+const expectedWebsite = {
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  url: `${site.url}/`,
+  name: site.langs.en.siteName,
+  alternateName: w.alternateName,
+  description: w.description,
+  inLanguage: w.inLanguage,
+  image: w.image,
+  about: w.about.map((name) => ({ '@type': 'Thing', name })),
+  author: { '@id': site.authorId },
+  publisher: w.publisher,
+};
+
 function graphOf(html) {
   const raw = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
   return raw ? JSON.parse(raw)['@graph'] : null;
@@ -105,20 +128,16 @@ for (const file of htmlFiles(dist)) {
   }
   for (const node of graph) if (node['@id']) defined.add(node['@id']);
 
-  const isHome = rel === 'index.html' || rel === 'ru/index.html';
   if (graph.some((n) => n['@type'] === 'Organization' && n['@id'] !== site.website.studio['@id'])) fail(rel, 'своей Organization нет: атлас — WebSite');
   const studio = graph.find((n) => n['@id'] === site.website.studio['@id']);
   if (studio && JSON.stringify(studio) !== JSON.stringify(site.website.studio)) fail(rel, 'узел студии не компактный');
-  const web = graph.find((n) => n['@type'] === 'WebSite');
-  if (!web) fail(rel, 'нет WebSite');
-  else {
-    const w = site.website;
-    if (JSON.stringify(web.publisher) !== JSON.stringify(w.publisher)) fail(rel, 'WebSite.publisher расходится с site.json');
-    if (isHome) {
-      const want = { description: lang.schemaDescription, image: w.image, about: w.about.map((name) => ({ '@type': 'Thing', name })) };
-      for (const [k, v] of Object.entries(want)) {
-        if (JSON.stringify(web[k]) !== JSON.stringify(v)) fail(rel, `WebSite.${k} расходится с site.json`);
-      }
+  // Один WebSite на весь сайт: тот же @id и состав на каждой странице, во всех блоках ld+json.
+  const sites = allLdNodes(html).filter((n) => n['@type'] === 'WebSite');
+  if (sites.length !== 1) fail(rel, `WebSite: ${sites.length} шт., ожидался один`);
+  else if (JSON.stringify(sites[0]) !== JSON.stringify(expectedWebsite)) fail(rel, 'WebSite расходится с site.json');
+  for (const node of graph) {
+    if (node.isPartOf && JSON.stringify(node.isPartOf) !== JSON.stringify({ '@id': expectedWebsite['@id'] })) {
+      fail(rel, `${node['@type']}.isPartOf ${JSON.stringify(node.isPartOf)} не ведёт на ${expectedWebsite['@id']}`);
     }
   }
   collectRefs(graph, rel);

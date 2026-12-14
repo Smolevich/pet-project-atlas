@@ -31,32 +31,50 @@ const graphOf = (options) => pageGraph({ siteRoot: SITE, siteName: 'Pet Project 
 const typed = (graph, type) => graph['@graph'].find((node) => node['@type'] === type);
 
 test('автор — внешний узел smolevich.com, своего Person в графе нет', () => {
-  const graph = graphOf({ localeRoot: SITE, inLanguage: 'en', page });
+  const graph = graphOf({ localeRoot: SITE, page });
   assert.equal(typed(graph, 'Person'), undefined);
   assert.deepEqual(typed(graph, 'TechArticle').author, { '@id': 'https://smolevich.com/#person' });
   assert.deepEqual(typed(graph, 'WebSite').author, { '@id': 'https://smolevich.com/#person' });
 });
 
-test('у языковых веток разные @id и разный inLanguage', () => {
-  const en = websiteNode({ localeRoot: SITE, name: 'Atlas', inLanguage: 'en', siteRoot: SITE });
-  const ru = websiteNode({ localeRoot: RU, name: 'Atlas', inLanguage: 'ru', siteRoot: SITE });
-  assert.notEqual(en['@id'], ru['@id']);
-  assert.deepEqual([en.inLanguage, ru.inLanguage], ['en', 'ru']);
+test('один WebSite на весь сайт: @id и состав одинаковы на en и ru, главной и внутренней', () => {
+  const nodes = [
+    graphOf({ localeRoot: SITE, homeLang: 'en' }),
+    graphOf({ localeRoot: RU, homeLang: 'ru' }),
+    graphOf({ localeRoot: RU, page }),
+  ].map((graph) => graph['@graph'].filter((node) => node['@type'] === 'WebSite'));
+  assert.ok(nodes.every((list) => list.length === 1));
+  assert.deepEqual(nodes[1][0], nodes[0][0]);
+  assert.deepEqual(nodes[2][0], nodes[0][0]);
+  assert.equal(nodes[0][0]['@id'], 'https://atlas.smolevich.com/#website');
 });
 
-test('корень локали без слеша не уводит @id на несуществующий адрес', () => {
-  const node = websiteNode({
-    localeRoot: 'https://atlas.smolevich.com/ru',
-    name: 'Atlas',
-    inLanguage: 'ru',
-    siteRoot: SITE,
-  });
-  assert.equal(node['@id'], 'https://atlas.smolevich.com/ru/#website');
-  assert.equal(node.url, RU);
+test('WebSite по ТЗ: языки массивом, одно описание, темы — Thing, без creator и dateModified', () => {
+  const web = typed(graphOf({ localeRoot: RU, homeLang: 'ru' }), 'WebSite');
+  assert.equal(web.url, SITE);
+  assert.equal(web.name, 'Pet Project Atlas');
+  assert.deepEqual(web.alternateName, ['atlas.smolevich.com']);
+  assert.equal(
+    web.description,
+    'A practical guide to launching and growing digital products: demand research, SEO, AI search, content, distribution, analytics and monetization.',
+  );
+  assert.deepEqual(web.inLanguage, ['en', 'ru']);
+  assert.deepEqual(web.author, { '@id': 'https://smolevich.com/#person' });
+  assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
+  assert.ok(web.about.length > 0);
+  assert.ok(web.about.every((topic) => topic['@type'] === 'Thing' && topic.name && !('@id' in topic) && !('url' in topic)));
+  assert.ok(!('creator' in web));
+  assert.ok(!('dateModified' in web));
 });
 
-test('статья ссылается на автора и на свою языковую ветку', () => {
-  const node = articleNode({ ...page, localeRoot: SITE, siteRoot: SITE });
+test('корень сайта без слеша не уводит @id на несуществующий адрес', () => {
+  const node = websiteNode({ siteRoot: 'https://atlas.smolevich.com', name: 'Atlas' });
+  assert.equal(node['@id'], 'https://atlas.smolevich.com/#website');
+  assert.equal(node.url, SITE);
+});
+
+test('статья ссылается на автора и на единый WebSite', () => {
+  const node = articleNode({ ...page, siteRoot: SITE });
   assert.deepEqual(node.author, { '@id': 'https://smolevich.com/#person' });
   assert.deepEqual(node.isPartOf, { '@id': 'https://atlas.smolevich.com/#website' });
 });
@@ -104,7 +122,7 @@ test('страница без подшагов не получает пусто�
 });
 
 test('страница без updated не получает выдуманной даты', () => {
-  const node = articleNode({ ...page, dateModified: undefined, localeRoot: SITE, siteRoot: SITE });
+  const node = articleNode({ ...page, dateModified: undefined, siteRoot: SITE });
   assert.equal('dateModified' in node, false);
   assert.equal('datePublished' in node, false);
 });
@@ -115,7 +133,7 @@ test('дата берётся из updated и остаётся тем же дн�
 });
 
 test('страница с hero остаётся без статьи, но с сайтом и автором', () => {
-  const graph = graphOf({ localeRoot: SITE, inLanguage: 'en', page: null });
+  const graph = graphOf({ localeRoot: SITE, page: null });
   assert.deepEqual(
     graph['@graph'].map((node) => node['@type']),
     ['WebSite'],
@@ -123,37 +141,28 @@ test('страница с hero остаётся без статьи, но с с�
 });
 
 test('обычная страница описана статьёй', () => {
-  const graph = graphOf({ localeRoot: SITE, inLanguage: 'en', page });
+  const graph = graphOf({ localeRoot: SITE, page });
   assert.equal(typed(graph, 'TechArticle').headline, page.headline);
   assert.equal(typed(graph, 'BreadcrumbList').itemListElement.length, 3);
   assert.equal(typed(graph, 'HowTo').step.length, 1);
 });
 
 test('контекст один на весь граф — блок в head остаётся одним', () => {
-  const graph = graphOf({ localeRoot: RU, inLanguage: 'ru', page });
+  const graph = graphOf({ localeRoot: RU, page });
   assert.equal(graph['@context'], 'https://schema.org');
   assert.equal(JSON.stringify(graph).match(/@context/g).length, 1);
 });
 
 test('атлас — WebSite без Organization: автор Стас, издатель — студия по @id', () => {
-  const home = graphOf({ localeRoot: SITE, inLanguage: 'en', homeLang: 'en' });
+  const home = graphOf({ localeRoot: SITE, homeLang: 'en' });
   assert.ok(home['@graph'].every((n) => n['@type'] !== 'Organization' || n['@id'] === 'https://laviolab.com/#organization'));
   const web = typed(home, 'WebSite');
   assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
   assert.deepEqual(web.author, { '@id': 'https://smolevich.com/#person' });
-  assert.deepEqual(web.creator, { '@id': 'https://smolevich.com/#person' });
   assert.ok(!('parentOrganization' in web));
   assert.ok(web.description && web.image);
   assert.equal(web.about.length, 6);
-  assert.equal(web.alternateName, 'atlas.smolevich.com');
   assert.deepEqual(home['@graph'].find((n) => n['@id'] === 'https://laviolab.com/#organization'),
     { '@type': 'Organization', '@id': 'https://laviolab.com/#organization', name: 'LaVioLab', url: 'https://laviolab.com/' });
   assert.ok(!('sameAs' in web), 'source-code repo is not the resource');
-});
-
-test('описание сайта — только на главной, остальные страницы без него', () => {
-  const inner = graphOf({ localeRoot: SITE, inLanguage: 'en' });
-  const web = typed(inner, 'WebSite');
-  assert.ok(!('description' in web));
-  assert.deepEqual(web.publisher, { '@id': 'https://laviolab.com/#organization' });
 });

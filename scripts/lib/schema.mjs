@@ -25,15 +25,15 @@ const idAt = (base, fragment) => new URL(`#${fragment}`, base).href;
 const directoryUrl = (url) => (url.endsWith('/') ? url : `${url}/`);
 
 /**
- * Языковая ветка сайта. У каждой свой @id и свой inLanguage: одна сущность с
- * двумя значениями языка — это противоречие, а не двуязычие.
- * Атлас — сайт, а не организация (ревью PP-2271): автор и создатель — Стас, издатель —
- * студия LaVioLab по её @id. Описание, картинка и темы (about) — только на главной;
- * sameAs нет: репозиторий — исходный код, а не сам ресурс
- * (homeLang), чтобы не повторять их на каждой странице.
+ * Один узел WebSite на весь сайт: одинаковый @id, url и состав на всех страницах и
+ * языках (ТЗ Любы, PP-2294) — разные @id у языковых веток делали из одного сайта два.
+ * Языки сайта — массивом inLanguage, язык страницы — в её статье. Описание одно, на
+ * основном языке. Атлас — сайт, а не организация (ревью PP-2271): автор — Стас,
+ * издатель — студия LaVioLab по её @id; creator не дублирует author. sameAs нет:
+ * репозиторий — исходный код, а не сам ресурс. dateModified у сайта нет: даты — у статей.
  */
-export function websiteNode({ localeRoot, name, inLanguage, homeLang }) {
-  const root = directoryUrl(localeRoot);
+export function websiteNode({ siteRoot, name }) {
+  const root = directoryUrl(siteRoot);
   const w = site.website;
   return {
     '@type': 'WebSite',
@@ -41,16 +41,11 @@ export function websiteNode({ localeRoot, name, inLanguage, homeLang }) {
     url: root,
     name,
     alternateName: w.alternateName,
-    inLanguage,
-    ...(homeLang
-      ? {
-          description: site.langs[homeLang].schemaDescription,
-          image: w.image,
-          about: w.about.map((name) => ({ '@type': 'Thing', name })),
-        }
-      : {}),
+    description: w.description,
+    inLanguage: w.inLanguage,
+    image: w.image,
+    about: w.about.map((name) => ({ '@type': 'Thing', name })),
     author: { '@id': PERSON_ID },
-    creator: { '@id': PERSON_ID },
     publisher: w.publisher,
   };
 }
@@ -61,7 +56,7 @@ export function websiteNode({ localeRoot, name, inLanguage, homeLang }) {
  * Даты публикации у страниц нет, и подставлять вместо неё дату сборки нельзя:
  * выдуманная свежесть хуже отсутствующей.
  */
-export function articleNode({ url, headline, description, inLanguage, dateModified, localeRoot, siteRoot }) {
+export function articleNode({ url, headline, description, inLanguage, dateModified, siteRoot }) {
   return {
     '@type': site.pages.article.schemaType,
     '@id': idAt(url, 'article'),
@@ -71,7 +66,7 @@ export function articleNode({ url, headline, description, inLanguage, dateModifi
     inLanguage,
     ...(dateModified ? { dateModified } : {}),
     author: { '@id': PERSON_ID },
-    isPartOf: { '@id': idAt(directoryUrl(localeRoot), 'website') },
+    isPartOf: { '@id': idAt(directoryUrl(siteRoot), 'website') },
   };
 }
 
@@ -126,14 +121,14 @@ export function howToNode({ url, headline, description, inLanguage, steps }) {
  * Граф одной страницы. `page` опускается там, где статьи нет, — на главной с
  * hero и на 404: у них нет ни текста процедуры, ни даты.
  */
-export function pageGraph({ siteRoot, localeRoot, siteName, inLanguage, page, homeLang }) {
+export function pageGraph({ siteRoot, localeRoot, siteName, page, homeLang }) {
   const graph = [
-    websiteNode({ localeRoot, name: siteName, inLanguage, homeLang }),
+    websiteNode({ siteRoot, name: siteName }),
     // Компактный узел студии — одинаковый на всех наших сайтах; полный — только на laviolab.com.
     ...(homeLang ? [site.website.studio] : []),
   ];
   if (page) {
-    graph.push(articleNode({ ...page, localeRoot, siteRoot }));
+    graph.push(articleNode({ ...page, siteRoot }));
     graph.push(breadcrumbNode({
       url: page.url,
       headline: page.headline,

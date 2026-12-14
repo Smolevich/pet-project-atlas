@@ -18,8 +18,7 @@
       "siteName": "Pet Project Atlas",
       "siteDescription": "How to get your pet project found: demand, search, AI search, content, distribution, analytics, money.",
       "ogImage": "https://atlas.smolevich.com/og.png",
-      "ogAlt": "Pet Project Atlas card: a raccoon mascot inside a green arc next to the line “A route out of zero traffic”",
-      "schemaDescription": "A route from nobody-finds-it to first traffic: demand, indexing, AI search, content, distribution, analytics, money."
+      "ogAlt": "Pet Project Atlas card: a raccoon mascot inside a green arc next to the line “A route out of zero traffic”"
     },
     "ru": {
       "path": "/ru/",
@@ -27,11 +26,12 @@
       "ogLocale": "ru_RU",
       "siteName": "Pet Project Atlas",
       "ogImage": "https://atlas.smolevich.com/og-ru.png",
-      "ogAlt": "Карточка Pet Project Atlas: енот-маскот внутри зелёной дуги рядом с надписью «Маршрут из нулевого трафика»",
-      "schemaDescription": "Маршрут от «никто не находит» до первого трафика: спрос, индексация, AI-поиск, контент, дистрибуция, аналитика, деньги."
+      "ogAlt": "Карточка Pet Project Atlas: енот-маскот внутри зелёной дуги рядом с надписью «Маршрут из нулевого трафика»"
     }
   },
   "website": {
+    "description": "A practical guide to launching and growing digital products: demand research, SEO, AI search, content, distribution, analytics and monetization.",
+    "inLanguage": ["en", "ru"],
     "image": "https://atlas.smolevich.com/og.png",
     "publisher": {
       "@id": "https://laviolab.com/#organization"
@@ -44,7 +44,7 @@
       "Distribution",
       "Analytics and monetization"
     ],
-    "alternateName": "atlas.smolevich.com",
+    "alternateName": ["atlas.smolevich.com"],
     "studio": {
       "@type": "Organization",
       "@id": "https://laviolab.com/#organization",
