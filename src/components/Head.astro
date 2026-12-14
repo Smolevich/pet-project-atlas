@@ -86,18 +86,12 @@ if (siteUrl && typeof canonical === 'string') {
 // `<` внутри JSON закрыл бы <script> раньше времени, если он попадёт в описание.
 const json = graph && JSON.stringify(graph).replaceAll('<', '\\u003c');
 
-// Карточка для соцсетей: og:image и остальные og-теги ставит src/routeData.ts, здесь только twitter:image.
-const ogImage = site.ogImage;
-
 // Публичный токен сниппета Cloudflare Web Analytics, не секрет: он виден в HTML.
 const CF_BEACON_TOKEN = 'adc84572415740bf8cb62f16f40a16b4';
 const cfBeacon = JSON.stringify({ token: CF_BEACON_TOKEN });
 ---
 
 <Default />
-
-{/* twitter:card Starlight ставит сам (summary_large_image, сверяется тестом), второй такой же тег лишний. */}
-<meta name="twitter:image" content={ogImage.url} />
 
 {json && <script type="application/ld+json" set:html={json} />}
 
