@@ -53,6 +53,8 @@ export const onRequest = defineRouteMiddleware((context) => {
 
   // The generator tags advertise the exact Astro and Starlight versions and nothing reads them.
   route.head = route.head.filter((t) => !(t.tag === 'meta' && t.attrs?.name === 'generator'));
+  // Starlight adds <link rel="sitemap">; the sitemap is announced in robots.txt only, the same way on every site.
+  route.head = route.head.filter((t) => !(t.tag === 'link' && t.attrs?.rel === 'sitemap'));
 
   // Starlight links the site title to "/ru"; the server answers that with a 301 to "/ru/",
   // so every Russian page sent crawlers into a redirect.
