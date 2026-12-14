@@ -18,7 +18,10 @@ import {
   writtenTranslations,
 } from '../scripts/lib/locales.mjs';
 
-const WRITTEN = writtenTranslations((await getCollection('docs')).map((entry) => entry.id));
+// Русские страницы-компоненты (src/pages/ru/terms.astro) — такие же переводы,
+// как документы коллекции: им нужна та же пара hreflang, что в sitemap.
+const RU_PAGES = Object.keys(import.meta.glob('./pages/ru/**/*.astro')).map((file) => file.replace('./pages/', ''));
+const WRITTEN = writtenTranslations([...(await getCollection('docs')).map((entry) => entry.id), ...RU_PAGES]);
 
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;

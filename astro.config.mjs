@@ -3,13 +3,14 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { SECTIONS } from './scripts/lib/sections.mjs';
-import { isFallbackPath, readDocFiles, writtenTranslations } from './scripts/lib/locales.mjs';
+import { isFallbackPath, readAstroPageFiles, readDocFiles, writtenTranslations } from './scripts/lib/locales.mjs';
 import { lastmodByPath } from './scripts/lib/sitemap.mjs';
 import rehypeMermaid from '@beoe/rehype-mermaid';
 import site from './src/seo/site.json' with { type: 'json' };
 
 const DOCS = new URL('./src/content/docs/', import.meta.url);
-const WRITTEN_TRANSLATIONS = writtenTranslations(readDocFiles(DOCS));
+const PAGES = new URL('./src/pages/', import.meta.url);
+const WRITTEN_TRANSLATIONS = writtenTranslations([...readDocFiles(DOCS), ...readAstroPageFiles(PAGES)]);
 const LASTMOD = lastmodByPath(DOCS);
 
 export default defineConfig({

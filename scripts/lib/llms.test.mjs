@@ -9,6 +9,7 @@ import {
   normalizeDescription,
   groupPages,
   renderLlmsTxt,
+  FULL_CONTENT_LINE,
 } from './llms.mjs';
 import { SECTIONS } from './sections.mjs';
 
@@ -150,4 +151,33 @@ test('файл кончается переводом строки и не коп
   });
   assert.equal(text.endsWith('\n'), true);
   assert.equal(/\n\n\n/.test(text), false);
+});
+
+test('страница с noindex помечается, обычная — нет', () => {
+  const html = page({ url: 'https://atlas.smolevich.com/x/', title: 'X', description: 'd' });
+  assert.equal(readPageMeta(html).noindex, false);
+  assert.equal(readPageMeta(html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>')).noindex, true);
+});
+
+test('абзац об авторах идёт разделом ## сразу под описанием', () => {
+  const text = renderLlmsTxt({ title: 'Pet Project Atlas', summary: 'Summary.', about: 'Created by someone.', groups: [] });
+  assert.deepEqual(text.split('\n').slice(2, 7), [
+    '> Summary.',
+    '',
+    '## Authors and affiliation',
+    '',
+    'Created by someone.',
+  ]);
+});
+
+test('ссылка на llms-full.txt встаёт в первую группу ровно в общей формулировке', () => {
+  const groups = [
+    { label: 'Home', locale: 'en', pages: [{ url: 'https://atlas.smolevich.com/', title: 'Atlas', description: 'd' }] },
+    { label: 'Tools', locale: 'en', pages: [{ url: 'https://atlas.smolevich.com/tools/', title: 'Tools', description: 'd' }] },
+  ];
+  const text = renderLlmsTxt({ title: 'Atlas', summary: 'S.', fullContent: true, groups });
+  const lines = text.split('\n');
+  assert.equal(lines.filter((line) => line === FULL_CONTENT_LINE).length, 1);
+  assert.equal(lines.indexOf(FULL_CONTENT_LINE) < lines.indexOf('## Tools'), true);
+  assert.equal(FULL_CONTENT_LINE, '- [Full content](/llms-full.txt): Extended public website content.');
 });

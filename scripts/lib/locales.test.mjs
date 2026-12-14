@@ -7,6 +7,7 @@ import {
   isFallbackPath,
   originalPath,
   pointAtOriginal,
+  readAstroPageFiles,
   readDocFiles,
   russianPath,
   writtenTranslations,
@@ -144,4 +145,15 @@ test('переводы, прочитанные с диска, совпадают
   }
   assert.equal(written.size, files.filter((f) => f.startsWith('ru/')).length);
   assert.equal(written.has('/ru/такой-страницы-нет/'), false);
+});
+
+// Регрессия: /ru/terms/ — страница-компонент, а не документ коллекции, и
+// фильтр sitemap принимал её за fallback, хотя текст на ней русский.
+test('русская страница-компонент из src/pages считается написанным переводом', () => {
+  const pages = readAstroPageFiles(new URL('../../src/pages/', import.meta.url));
+  const written = writtenTranslations(pages);
+
+  assert.equal(docUrlPath('ru/terms.astro'), '/ru/terms/');
+  assert.equal(isFallbackPath('/ru/terms/', written), false);
+  assert.equal(written.has('/terms/'), false);
 });
