@@ -18,6 +18,8 @@ export type FooterStrings = {
   terms: string;
   /** Адрес условий: у них есть русская версия, у privacy — нет. */
   termsHref: string;
+  /** Подпись перед ссылкой на студию: атлас — информационный проект, студия его издаёт. */
+  publishedBy: string;
   /** Заголовок блока источников. */
   sources: string;
   /** Пометка у собственного замера: публичной ссылки у него нет. */
@@ -88,6 +90,7 @@ const EN: FooterStrings = {
   dataWeCollectHref: '/privacy/#what-data-we-collect',
   terms: 'Terms of use',
   termsHref: '/terms/',
+  publishedBy: 'Published by',
   sources: 'Sources',
   ownMeasurement: 'own measurement',
   figuresRead: 'Figures on this page were read on',
@@ -106,6 +109,7 @@ const RU: FooterStrings = {
   dataWeCollectHref: '/privacy/#kakie-dannye-my-sobiraem',
   terms: 'Условия использования',
   termsHref: '/ru/terms/',
+  publishedBy: 'Издатель —',
   sources: 'Источники',
   ownMeasurement: 'свой замер',
   figuresRead: 'Цифры на странице сняты',
