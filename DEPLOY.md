@@ -57,6 +57,8 @@ one.
   nginx is serving the current build, not a stale one.
 - `curl -fsS -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' https://atlas.smolevich.com/mcp`
   — lists the four MCP tools.
+- `curl -sI https://atlas.smolevich.com/geo.md` — a page's Markdown twin answers `200` with
+  `text/markdown; charset=utf-8`; the page links it in `<head>` as `rel="alternate"`.
 - Spot-check a directory-style route, e.g. `https://atlas.smolevich.com/indexing/`, and a
   bad path, e.g. `https://atlas.smolevich.com/does-not-exist` — the latter must return a
   real `404`, not a soft-200.

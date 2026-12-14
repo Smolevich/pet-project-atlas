@@ -1,7 +1,7 @@
 // Сверка собранного dist/ с src/seo/site.json: meta, OG, Twitter, JSON-LD и разрешение @id.
 // Запуск: node scripts/seo-built.check.mjs dist (после npm run build; в CI — отдельным шагом).
 // Не *.test.mjs намеренно: `npm test` идёт до сборки, а этой проверке нужен dist/.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import site from '../src/seo/site.json' with { type: 'json' };
 
@@ -37,8 +37,15 @@ const collectRefs = (node, file) => {
 
 for (const file of htmlFiles(dist)) {
   const html = readFileSync(file, 'utf8');
-  if (!html.includes('og:title')) continue; // редиректы и служебные страницы без head сайта
   const rel = file.slice(dist.length + 1);
+  // Версии Astro и Starlight наружу не отдаём: их никто не читает.
+  if (html.includes('name="generator"')) fail(rel, 'meta generator в head');
+  // Ссылка на Markdown-копию — абсолютная и ведёт на собранный файл.
+  const twin = html.match(/<link rel="alternate" type="text\/markdown" href="([^"]+)"/)?.[1];
+  if (twin && !(twin.startsWith(`${site.url}/`) && existsSync(join(dist, new URL(twin).pathname)))) {
+    fail(rel, `Markdown-копия ${twin} не собрана или адрес не абсолютный`);
+  }
+  if (!html.includes('og:title')) continue; // редиректы и служебные страницы без head сайта
   const isRu = rel === 'ru/index.html' || rel.startsWith('ru/');
   const lang = site.langs[isRu ? 'ru' : 'en'];
 

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "postbuild": "node scripts/build-llms.mjs dist",
+    "postbuild": "node scripts/build-llms.mjs dist && node scripts/build-markdown.mjs dist",
     "preview": "astro preview",
     "lint:voice": "node scripts/lint-voice.mjs src/content/docs",
     "check:links": "node scripts/check-links.mjs dist",
