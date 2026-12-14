@@ -40,6 +40,8 @@ for (const file of htmlFiles(dist)) {
   const rel = file.slice(dist.length + 1);
   // Версии Astro и Starlight наружу не отдаём: их никто не читает.
   if (html.includes('name="generator"')) fail(rel, 'meta generator в head');
+  // Карта сайта объявлена только в robots.txt, одинаково на всех сайтах.
+  if (html.includes('rel="sitemap"')) fail(rel, 'link rel=sitemap в head');
   // Ссылка на Markdown-копию — абсолютная и ведёт на собранный файл.
   const twin = html.match(/<link rel="alternate" type="text\/markdown" href="([^"]+)"/)?.[1];
   if (twin && !(twin.startsWith(`${site.url}/`) && existsSync(join(dist, new URL(twin).pathname)))) {
