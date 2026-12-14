@@ -10,14 +10,15 @@
  *
  * llms-full.txt берёт текст английских страниц из исходников src/content/docs:
  * список страниц — по собранному HTML, так что в файл идёт ровно то, что
- * опубликовано. Русские версии — только ссылками, чтобы не удваивать файл.
+ * опубликовано. Русские версии — только ссылками (`Russian: <url>`), чтобы не
+ * удваивать файл. Нарушение правил очистки роняет сборку.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPageMeta, isFallbackPage, groupPages, renderLlmsTxt } from './lib/llms.mjs';
-import { renderLlmsFull, renderPage, splitFrontmatter } from './lib/llms-full.mjs';
-import { docUrlPath, readDocFiles } from './lib/locales.mjs';
+import { llmsFullProblems, renderLlmsFull, renderPage, splitFrontmatter } from './lib/llms-full.mjs';
+import { docUrlPath, originalPath, readDocFiles } from './lib/locales.mjs';
 import { SECTIONS } from './lib/sections.mjs';
 
 const OUT = 'llms.txt';
@@ -51,30 +52,41 @@ function sourcesByPath() {
 
 async function writeLlmsFull(dist, { title, summary, groups, origin }) {
   const sources = sourcesByPath();
+  const all = groups.flatMap((group) => group.pages.map((page) => ({ ...page, locale: group.locale })));
+  // Русская версия идёт строкой «Russian: <url>» у своего английского оригинала.
+  const russianOf = new Map(
+    all.filter((page) => page.locale === 'ru').map((page) => [originalPath(new URL(page.url).pathname), page.url]),
+  );
+  const english = new Set(all.filter((page) => page.locale !== 'ru').map((page) => new URL(page.url).pathname));
+
   const pages = [];
   const other = [];
-  const russian = [];
-
-  for (const group of groups) {
-    for (const page of group.pages) {
-      if (group.locale === 'ru') {
-        russian.push(page);
-        continue;
-      }
-      const file = sources.get(new URL(page.url).pathname);
-      if (!file) {
-        other.push(page);
-        continue;
-      }
-      const { data, body } = splitFrontmatter(await readFile(path.join(DOCS, file), 'utf8'));
-      if (data.draft) continue;
-      pages.push(renderPage({ url: page.url, data, body, site: origin }));
+  for (const page of all) {
+    const pathname = new URL(page.url).pathname;
+    if (page.locale === 'ru') {
+      // Перевод без английского оригинала некуда прицепить — он идёт ссылкой.
+      if (!english.has(originalPath(pathname))) other.push(page);
+      continue;
     }
+    const russianUrl = russianOf.get(pathname);
+    const file = sources.get(pathname);
+    if (!file) {
+      other.push({ ...page, russianUrl });
+      continue;
+    }
+    const { data, body } = splitFrontmatter(await readFile(path.join(DOCS, file), 'utf8'));
+    if (data.draft) continue;
+    pages.push(renderPage({ url: page.url, data, body, site: origin, russianUrl, fileSummary: summary }));
   }
 
-  const text = renderLlmsFull({ title, summary, about: ABOUT, pages, russian, other });
+  const text = renderLlmsFull({ title, summary, about: ABOUT, pages, other });
+  const problems = llmsFullProblems(text, { navigation: SECTIONS.flatMap((section) => [section.label, section.ru]) });
+  if (problems.length) {
+    console.error(`${OUT_FULL}: нарушены правила очистки:\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
   await writeFile(path.join(dist, OUT_FULL), text, 'utf8');
-  console.log(`${OUT_FULL}: ${pages.length} страниц целиком, ${other.length} ссылкой, ${russian.length} русских ссылкой.`);
+  console.log(`${OUT_FULL}: ${pages.length} страниц целиком, ${other.length} ссылкой, ${russianOf.size} русских версий ссылкой.`);
 }
 
 async function main() {

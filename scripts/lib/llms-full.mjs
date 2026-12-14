@@ -1,20 +1,34 @@
 /**
  * llms-full.txt: английские страницы атласа целиком, одним Markdown-файлом.
- * Чистая часть — разбор исходника страницы и рендер; файлы читает
+ * Чистая часть — разбор исходника страницы, очистка и рендер; файлы читает
  * scripts/build-llms.mjs.
  *
  * Источник — исходник страницы, а не собранный HTML: Markdown там уже есть, а
  * обратная конвертация HTML потеряла бы таблицы и код. MDX-компоненты
  * разворачиваются в текст здесь же; незнакомый компонент роняет сборку, чтобы
  * новый блок не пропал из файла молча.
+ *
+ * Очистка — по единым правилам PP-2271 для всех сайтов: в файле только
+ * содержимое страниц, без разметки, служебных плейсхолдеров и повторов, без
+ * пересказа. Нарушение правил тоже роняет сборку, см. llmsFullProblems().
  */
 import yaml from 'js-yaml';
+
+const FENCE = /^(```[\s\S]*?^```)$/m;
 
 /** Frontmatter и тело страницы. */
 export function splitFrontmatter(source) {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   if (!match) return { data: {}, body: source };
   return { data: yaml.load(match[1], { schema: yaml.JSON_SCHEMA }) ?? {}, body: source.slice(match[0].length) };
+}
+
+/** Применяет fn к тексту вне блоков кода, блоки кода отдаёт в code(). */
+function outsideFences(text, fn, code = (block) => block) {
+  return text
+    .split(FENCE)
+    .map((part, index) => (index % 2 === 1 ? code(part) : fn(part)))
+    .join('');
 }
 
 /** Позиция за концом самозакрывающегося тега `<Name ... />`, с учётом строк и {...}. */
@@ -76,7 +90,9 @@ function literal(expression) {
 }
 
 const COMPONENTS = {
-  Image: (attrs) => (attrs.alt ? `[Screenshot: ${attrs.alt}]` : ''),
+  // Скриншот в текстовом файле не виден, а пересказ его alt-текста — служебный
+  // плейсхолдер, который правила очистки запрещают. Подпись к нему остаётся.
+  Image: () => '',
   ForAgent: (attrs) => `Hand it to an agent: \`${attrs.run}\` ${attrs.does}.`,
   Faq: (attrs) =>
     literal(attrs.items)
@@ -98,69 +114,170 @@ function absoluteLinks(text, site) {
   return text.replace(/\]\(\/(?!\/)/g, `](${site}/`);
 }
 
-function convertProse(text, site) {
-  let out = text.replace(/^import\s[^\n]*\n/gm, '');
+/** HTML внутри Markdown: комментарии и обёртки уходят, подпись к рисунку остаётся абзацем. */
+function stripHtml(text) {
+  return text
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<figcaption>\s*([\s\S]*?)\s*<\/figcaption>/g, (_, caption) => `\n${caption.replace(/\s*\n\s*/g, ' ')}\n`)
+    .replace(/<\/?figure>/g, '')
+    .replace(/<br\s*\/?>/g, ' ');
+}
+
+function expandComponents(text) {
   let result = '';
   let cursor = 0;
   const open = /<([A-Z][A-Za-z]*)\b/g;
   let match;
-  while ((match = open.exec(out))) {
+  while ((match = open.exec(text))) {
     const render = COMPONENTS[match[1]];
     if (!render) throw new Error(`llms-full: не знаю, как развернуть компонент <${match[1]}>`);
-    const end = tagEnd(out, match.index);
-    result += out.slice(cursor, match.index) + render(attributes(out.slice(match.index, end)));
+    const end = tagEnd(text, match.index);
+    result += text.slice(cursor, match.index) + render(attributes(text.slice(match.index, end)));
     cursor = end;
     open.lastIndex = end;
   }
-  result += out.slice(cursor);
-  return absoluteLinks(result, site);
+  return result + text.slice(cursor);
+}
+
+function convertProse(text, site) {
+  const withoutImports = text.replace(/^import\s[^\n]*\n/gm, '');
+  const lines = stripHtml(expandComponents(withoutImports))
+    .split('\n')
+    .map((line) => (line.trim() ? line : ''));
+  return absoluteLinks(lines.join('\n'), site);
+}
+
+// В схемах mermaid перенос строки подписи — тег <br/>; в тексте для модели
+// он не нужен, а пробел подпись не меняет.
+function cleanCode(block) {
+  return block.startsWith('```mermaid') ? block.replace(/<br\s*\/?>/g, ' ') : block;
 }
 
 /**
- * Тело страницы в чистый Markdown. Блоки кода не трогаются: внутри них `<Foo`
- * и ссылки — пример, а не разметка.
+ * Тело страницы в чистый Markdown. Блоки кода не трогаются (кроме переносов в
+ * mermaid): внутри них `<Foo` и ссылки — пример, а не разметка.
  */
 export function mdxToMarkdown(body, site) {
-  const parts = body.split(/^(```[\s\S]*?^```)$/m);
-  return parts
-    .map((part, index) => (index % 2 === 1 ? part : convertProse(part, site)))
-    .join('')
+  return outsideFences(body, (part) => convertProse(part, site), cleanCode)
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
-/** Одна страница файла: заголовок, источник, дата, описание, текст, источники. */
-export function renderPage({ url, data, body, site }) {
-  const head = [`# ${data.title}`, '', `Source: ${url}`];
+/** Заголовки текста на уровень ниже: материал в файле открывается ##. */
+export function demoteHeadings(text) {
+  return outsideFences(text, (part) => part.replace(/^(#{1,5}) /gm, '#$1 '));
+}
+
+const sameText = (a, b) =>
+  a.replace(/\s+/g, ' ').replace(/[.!?…]$/, '').trim() === b.replace(/\s+/g, ' ').replace(/[.!?…]$/, '').trim();
+
+function firstParagraph(text) {
+  return outsideFences(text, (part) => part, () => '\n\n')
+    .split(/\n{2,}/)
+    .find((block) => block.trim() && !block.startsWith('#')) ?? '';
+}
+
+/**
+ * Одна страница файла: заголовок, источник, дата, русская версия ссылкой,
+ * описание (если не повторяет описание файла или первый абзац), текст, источники.
+ */
+export function renderPage({ url, data, body, site, russianUrl, fileSummary = '' }) {
+  const head = [`## ${data.title}`, '', `Source: ${url}`];
   if (data.updated) head.push(`Updated: ${data.updated}`);
+  if (russianUrl) head.push(`Russian: ${russianUrl}`);
   const blocks = [head.join('\n')];
-  if (data.description) blocks.push(`> ${String(data.description).replace(/\s+/g, ' ').trim()}`);
-  const text = mdxToMarkdown(body, site);
+
+  const text = demoteHeadings(mdxToMarkdown(body, site));
+  const description = String(data.description ?? '').replace(/\s+/g, ' ').trim();
+  if (description && !sameText(description, fileSummary) && !sameText(description, firstParagraph(text))) {
+    blocks.push(`> ${description}`);
+  }
   if (text) blocks.push(text);
   if (Array.isArray(data.sources) && data.sources.length) {
-    blocks.push(['## Sources', '', ...data.sources.map((source) => `- ${source}`)].join('\n'));
+    blocks.push(['### Sources', '', ...data.sources.map((source) => `- ${source}`)].join('\n'));
   }
   return blocks.join('\n\n');
 }
 
-const linkLine = (page) => `- [${page.title}](${page.url})`;
+/** Абзацы страницы вне кода, без заголовков, — кандидаты в типовой хвост. */
+function paragraphs(page) {
+  return outsideFences(page, (part) => part, () => '\n\n')
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter((block) => block && !block.startsWith('#'));
+}
+
+/**
+ * Повторы между страницами и внутри них: абзац, который стоит в каждой
+ * странице (типовая подпись), и одинаковые блоки подряд. Код не трогается.
+ */
+export function dropRepeats(pages) {
+  let common = new Set();
+  if (pages.length > 1) {
+    const [first, ...rest] = pages.map((page) => new Set(paragraphs(page)));
+    common = new Set([...first].filter((block) => rest.every((set) => set.has(block))));
+  }
+  return pages.map((page) =>
+    outsideFences(page, (part) => {
+      const kept = [];
+      for (const block of part.split(/\n{2,}/)) {
+        const trimmed = block.trim();
+        if (common.has(trimmed)) continue;
+        if (trimmed && kept.length && kept[kept.length - 1].trim() === trimmed) continue;
+        kept.push(block);
+      }
+      return kept.join('\n\n');
+    })
+      .replace(/\n{3,}/g, '\n\n')
+      .trim(),
+  );
+}
+
+const linkLine = (page) => `- [${page.title}](${page.url})${page.russianUrl ? ` — Russian: ${page.russianUrl}` : ''}`;
 
 /**
  * Файл целиком. `pages` — уже отрендеренные английские страницы в порядке
- * маршрута; `russian` и `other` — страницы, которые идут только ссылкой.
+ * маршрута; `other` — страницы, которые идут только ссылкой (у английской —
+ * её русская версия в той же строке).
  */
-export function renderLlmsFull({ title, summary, about, pages, russian, other }) {
-  const intro = [`# ${title} — full content`, '', `> ${summary}`];
-  if (about) intro.push('', '## Authors and affiliation', '', about);
-  intro.push(
-    '',
-    'Every public English page of the atlas in full, in route order. Each page starts with its source URL. Russian translations are listed at the end as links and are not repeated here.',
-  );
+export function renderLlmsFull({ title, summary, about, pages, other = [] }) {
+  const intro = [`# ${title}`, '', `> ${summary}`];
+  if (about) intro.push('', '### Authors and affiliation', '', about);
 
-  const blocks = [intro.join('\n'), ...pages.map((page) => `---\n\n${page}`)];
-  if (other.length) blocks.push(['---', '', '# Other pages', '', ...other.map(linkLine)].join('\n'));
-  if (russian.length) {
-    blocks.push(['---', '', '# Russian versions', '', ...russian.map(linkLine)].join('\n'));
-  }
+  const blocks = [intro.join('\n'), ...dropRepeats(pages).map((page) => `---\n\n${page}`)];
+  if (other.length) blocks.push(['---', '', '## Other pages', '', ...other.map(linkLine)].join('\n'));
   return `${blocks.join('\n\n')}\n`;
+}
+
+/** Текст вне блоков и вне инлайн-кода: там, где разметке не место. */
+function prose(text) {
+  return outsideFences(text, (part) => part.replace(/`[^`\n]*`/g, ''), () => '');
+}
+
+/**
+ * Нарушения правил очистки в готовом файле. `navigation` — подписи пунктов
+ * меню сайта: каждая может встретиться строкой не больше одного раза.
+ */
+export function llmsFullProblems(text, { navigation = [] } = {}) {
+  const problems = [];
+  const outside = prose(text);
+  const tag = outside.match(/<[a-z/!][^>\n]*>?/);
+  if (tag) problems.push(`HTML вне кода: ${tag[0]}`);
+  if (text.includes('application/ld+json')) problems.push('JSON-LD в файле');
+  if (/email_off/.test(outside)) problems.push('email_off в файле');
+  if (/\[Screenshot:/.test(outside)) problems.push('плейсхолдер [Screenshot: …]');
+
+  const sources = text.match(/^Source: .+$/gm) ?? [];
+  const repeated = sources.filter((line, index) => sources.indexOf(line) !== index);
+  if (repeated.length) problems.push(`Source повторяется: ${[...new Set(repeated)].join(', ')}`);
+
+  const authors = (text.match(/^### Authors and affiliation$/gm) ?? []).length;
+  if (authors !== 1) problems.push(`### Authors and affiliation встречается ${authors} раз`);
+
+  const lines = outside.split('\n').map((line) => line.trim());
+  for (const label of navigation) {
+    const count = lines.filter((line) => line === label || line.startsWith(`- [${label}](`)).length;
+    if (count > 1) problems.push(`пункт меню «${label}» встречается ${count} раз`);
+  }
+  return problems;
 }

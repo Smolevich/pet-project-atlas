@@ -9,7 +9,7 @@ import {
   normalizeDescription,
   groupPages,
   renderLlmsTxt,
-  FULL_CONTENT_LINE,
+  FULL_CONTENT_SECTION,
 } from './llms.mjs';
 import { SECTIONS } from './sections.mjs';
 
@@ -159,25 +159,28 @@ test('страница с noindex помечается, обычная — не�
   assert.equal(readPageMeta(html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>')).noindex, true);
 });
 
-test('абзац об авторах идёт разделом ## сразу под описанием', () => {
+test('абзац об авторах идёт подзаголовком ### сразу под описанием', () => {
   const text = renderLlmsTxt({ title: 'Pet Project Atlas', summary: 'Summary.', about: 'Created by someone.', groups: [] });
   assert.deepEqual(text.split('\n').slice(2, 7), [
     '> Summary.',
     '',
-    '## Authors and affiliation',
+    '### Authors and affiliation',
     '',
     'Created by someone.',
   ]);
 });
 
-test('ссылка на llms-full.txt встаёт в первую группу ровно в общей формулировке', () => {
+test('ссылка на llms-full.txt — последний раздел файла в общей формулировке', () => {
   const groups = [
     { label: 'Home', locale: 'en', pages: [{ url: 'https://atlas.smolevich.com/', title: 'Atlas', description: 'd' }] },
     { label: 'Tools', locale: 'en', pages: [{ url: 'https://atlas.smolevich.com/tools/', title: 'Tools', description: 'd' }] },
   ];
   const text = renderLlmsTxt({ title: 'Atlas', summary: 'S.', fullContent: true, groups });
-  const lines = text.split('\n');
-  assert.equal(lines.filter((line) => line === FULL_CONTENT_LINE).length, 1);
-  assert.equal(lines.indexOf(FULL_CONTENT_LINE) < lines.indexOf('## Tools'), true);
-  assert.equal(FULL_CONTENT_LINE, '- [Full content](/llms-full.txt): Extended public website content.');
+  assert.equal(
+    text.endsWith(
+      '\n\n## Full content\n\n- [Full website content](/llms-full.txt): Extended public website content in Markdown format.\n',
+    ),
+    true,
+  );
+  assert.equal(text.split(FULL_CONTENT_SECTION).length, 2);
 });
