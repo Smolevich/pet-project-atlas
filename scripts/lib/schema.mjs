@@ -154,13 +154,14 @@ export function webPageNode({ url, name, description, inLanguage, about, siteRoo
  * Граф одной страницы. `page` опускается там, где статьи нет, — на главной с
  * hero и на 404: у них нет ни текста процедуры, ни даты. `webPage` нет только у 404.
  */
-export function pageGraph({ siteRoot, localeRoot, siteName, webPage, page, homeLang }) {
+export function pageGraph({ siteRoot, localeRoot, siteName, webPage, page }) {
   const graph = [
     websiteNode({ siteRoot, name: siteName }),
     // Компактный узел автора на каждой странице: author ссылается на него по @id, полная биография — на smolevich.com/about/.
     site.website.person,
-    // Компактный узел студии — одинаковый на всех наших сайтах; полный — только на laviolab.com.
-    ...(homeLang ? [site.website.studio] : []),
+    // Компактный узел студии на каждой странице: WebSite.publisher ссылается на неё, ссылка разрешается
+    // в графе самой страницы (ТЗ Любы 6395); полный узел — только на laviolab.com.
+    site.website.studio,
   ];
   const article = page ? articleNode({ ...page, siteRoot }) : null;
   const breadcrumb = page
