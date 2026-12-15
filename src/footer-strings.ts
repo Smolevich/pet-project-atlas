@@ -18,10 +18,9 @@ export type FooterStrings = {
   terms: string;
   /** Адрес условий: у них есть русская версия, у privacy — нет. */
   termsHref: string;
-  /** Подпись перед ссылкой на студию: атлас — информационный проект, студия его издаёт. */
-  publishedBy: string;
-  /** Главная студии на языке читателя; JSON-LD и llms.txt держат корневой адрес. */
-  studioHref: string;
+  /** Строка копирайта, единая на сайтах студии (PP-920): head + ссылка «LaVioLab» + tail. */
+  copyrightHead: string;
+  copyrightTail: string;
   /** Заголовок блока источников. */
   sources: string;
   /** Пометка у собственного замера: публичной ссылки у него нет. */
@@ -92,8 +91,8 @@ const EN: FooterStrings = {
   dataWeCollectHref: '/privacy/#what-data-we-collect',
   terms: 'Terms of use',
   termsHref: '/terms/',
-  publishedBy: 'Published by',
-  studioHref: 'https://laviolab.com/',
+  copyrightHead: '© 2026 Pet Project Atlas developed by ',
+  copyrightTail: '. All rights reserved.',
   sources: 'Sources',
   ownMeasurement: 'own measurement',
   figuresRead: 'Figures on this page were read on',
@@ -112,8 +111,8 @@ const RU: FooterStrings = {
   dataWeCollectHref: '/privacy/#kakie-dannye-my-sobiraem',
   terms: 'Условия использования',
   termsHref: '/ru/terms/',
-  publishedBy: 'Издатель —',
-  studioHref: 'https://laviolab.com/ru/',
+  copyrightHead: '© 2026 Pet Project Atlas разработано ',
+  copyrightTail: '. Все права защищены.',
   sources: 'Источники',
   ownMeasurement: 'свой замер',
   figuresRead: 'Цифры на странице сняты',
@@ -122,6 +121,9 @@ const RU: FooterStrings = {
   scopeWordPlural: (scope) => RU_SCOPES_PLURAL[scope] ?? RU_SCOPES[scope] ?? scope,
   measuredOn: (date) => `снято ${date}`,
 };
+
+/** Куда ведёт «LaVioLab» в строке копирайта: на GEO-услугу студии, на обеих локалях (решение Любы, PP-920). */
+export const COPYRIGHT_STUDIO_HREF = 'https://laviolab.com/ru/geo-prodvizhenie/';
 
 /** Корневая локаль (undefined) и любая незнакомая читают английский набор. */
 export function footerStringsFor(locale?: string): FooterStrings {

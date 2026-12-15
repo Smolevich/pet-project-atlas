@@ -117,6 +117,11 @@ for (const file of htmlFiles(dist)) {
   for (const [, href] of html.matchAll(/href="(https:\/\/laviolab\.com(?:\/ru)?\/)"/g)) {
     if (href !== studioHome) fail(rel, `ссылка на студию ${href}, ожидалось ${studioHome}`);
   }
+  // Строка копирайта, единая на сайтах студии (PP-920).
+  const copyright = isRu
+    ? /© 2026 Pet Project Atlas разработано <a href="https:\/\/laviolab\.com\/ru\/geo-prodvizhenie\/"[^>]*>LaVioLab<\/a>\. Все права защищены\./
+    : /© 2026 Pet Project Atlas developed by <a href="https:\/\/laviolab\.com\/ru\/geo-prodvizhenie\/"[^>]*>LaVioLab<\/a>\. All rights reserved\./;
+  if (!copyright.test(html)) fail(rel, 'нет строки копирайта «© 2026 Pet Project Atlas … LaVioLab» в подвале');
 
   // Язык карточки — язык текста: fallback-страница под /ru/ отдаёт английский и ведёт og:url на оригинал.
   const ogUrl = meta(html, 'property', 'og:url');
