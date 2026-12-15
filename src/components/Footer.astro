@@ -5,7 +5,7 @@
 // (index.md, .mdx, локаль ru), а собранный из entry.id путь на них промахивается.
 import Default from '@astrojs/starlight/components/Footer.astro';
 import Sources from './Sources.astro';
-import { GEO_SERVICE_HREF, footerStringsFor } from '../footer-strings';
+import { COPYRIGHT_STUDIO_HREF, footerStringsFor } from '../footer-strings';
 
 const { editUrl, locale } = Astro.locals.starlightRoute;
 const t = footerStringsFor(locale);
@@ -33,10 +33,9 @@ const issueUrl =
   <a href={t.dataWeCollectHref}>{t.dataWeCollect}</a>
   {' · '}
   <a href={t.termsHref}>{t.terms}</a>
-  {' · '}
-  {t.publishedBy} <a href={t.studioHref}>LaVioLab</a>
-  {' · '}
-  <a href={GEO_SERVICE_HREF} hreflang="ru">{t.geoService}</a>
+</p>
+<p class="atlas-feedback atlas-copyright">
+  {t.copyrightHead}<a href={COPYRIGHT_STUDIO_HREF}>LaVioLab</a>{t.copyrightTail}
 </p>
 
 <style>
@@ -44,6 +43,9 @@ const issueUrl =
     margin-top: 1.5rem;
     font-size: var(--sl-text-sm);
     color: var(--sl-color-gray-3);
+  }
+  .atlas-copyright {
+    margin-top: 0.5rem;
   }
   .atlas-feedback a {
     color: var(--sl-color-gray-3);
