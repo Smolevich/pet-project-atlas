@@ -50,6 +50,12 @@
       "@id": "https://laviolab.com/#organization",
       "name": "LaVioLab",
       "url": "https://laviolab.com/"
+    },
+    "person": {
+      "@type": "Person",
+      "@id": "https://smolevich.com/#person",
+      "name": "Stanislav Shupilkin",
+      "url": "https://smolevich.com/"
     }
   },
   "authorId": "https://smolevich.com/#person",

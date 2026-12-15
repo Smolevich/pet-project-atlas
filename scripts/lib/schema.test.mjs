@@ -37,9 +37,14 @@ const webPage = {
 const graphOf = (options) => pageGraph({ siteRoot: SITE, siteName: 'Pet Project Atlas', webPage, ...options });
 const typed = (graph, type) => graph['@graph'].find((node) => node['@type'] === type);
 
-test('автор — внешний узел smolevich.com, своего Person в графе нет', () => {
+test('автор — компактный узел smolevich.com/#person на каждой странице, без биографии', () => {
+  for (const graph of [graphOf({ localeRoot: SITE, page }), graphOf({ localeRoot: SITE, homeLang: 'en' })]) {
+    assert.deepEqual(
+      graph['@graph'].filter((node) => node['@type'] === 'Person'),
+      [{ '@type': 'Person', '@id': 'https://smolevich.com/#person', name: 'Stanislav Shupilkin', url: 'https://smolevich.com/' }],
+    );
+  }
   const graph = graphOf({ localeRoot: SITE, page });
-  assert.equal(typed(graph, 'Person'), undefined);
   assert.deepEqual(typed(graph, 'TechArticle').author, { '@id': 'https://smolevich.com/#person' });
   assert.deepEqual(typed(graph, 'WebSite').author, { '@id': 'https://smolevich.com/#person' });
 });
@@ -143,7 +148,7 @@ test('страница с hero остаётся без статьи, но с с�
   const graph = graphOf({ localeRoot: SITE, page: null });
   assert.deepEqual(
     graph['@graph'].map((node) => node['@type']),
-    ['WebSite', 'WebPage'],
+    ['WebSite', 'Person', 'WebPage'],
   );
 });
 
