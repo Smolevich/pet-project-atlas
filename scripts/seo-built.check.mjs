@@ -152,6 +152,11 @@ for (const file of htmlFiles(dist)) {
     const got = meta(html, attr, name);
     if (got !== want) fail(rel, `${name}: ${got} != ${want}`);
   }
+  for (const field of ['title', 'description', 'image']) {
+    const tw = meta(html, 'name', `twitter:${field}`);
+    const ogv = meta(html, 'property', `og:${field}`);
+    if (tw === undefined || tw !== ogv) fail(rel, `twitter:${field} ${tw} != og:${field} ${ogv}`);
+  }
 
   const graph = graphOf(html);
   if (!graph) {

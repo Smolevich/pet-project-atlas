@@ -88,3 +88,13 @@ test('twitter:image is the same file as og:image on every language version', () 
     assert.deepEqual(twitter(tagged), og(tagged, 'og:image'));
   }
 });
+
+test('twitter title, description and image repeat og:* on every language version', () => {
+  const tw = (head, name) => head.filter((t) => t.attrs?.name === name).map((t) => t.attrs.content);
+  for (const [head, lang] of [[home, 'en'], [ruChapter, 'ru']]) {
+    const tagged = openGraphTags([...head, meta('og:description', 'Text')], { lang, website: false });
+    for (const field of ['title', 'description', 'image']) {
+      assert.deepEqual(tw(tagged, `twitter:${field}`), og(tagged, `og:${field}`), `${lang} ${field}`);
+    }
+  }
+});
