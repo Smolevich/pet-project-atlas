@@ -8,7 +8,6 @@ import Default from '@astrojs/starlight/components/Head.astro';
 import { ogTitle } from '../../scripts/lib/og.mjs';
 import { isoDate, pageGraph, routeTopics } from '../../scripts/lib/schema.mjs';
 import { SECTIONS } from '../../scripts/lib/sections.mjs';
-import site from '../seo/site.json';
 
 const route = Astro.locals.starlightRoute;
 const siteUrl = Astro.site;
@@ -67,7 +66,6 @@ if (siteUrl && typeof canonical === 'string') {
     siteRoot: siteUrl.href,
     localeRoot: new URL(route.siteTitleHref, siteUrl).href,
     siteName: route.siteTitle,
-    homeLang: isHome && !route.isFallback ? route.lang in site.langs ? route.lang : 'en' : undefined,
     // У 404 нет страницы по адресу из canonical: описывать нечего.
     webPage: route.entry.id === '404' ? null : {
       url: canonical,

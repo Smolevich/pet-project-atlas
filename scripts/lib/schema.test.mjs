@@ -144,11 +144,11 @@ test('дата берётся из updated и остаётся тем же дн�
   assert.equal(isoDate(undefined), undefined);
 });
 
-test('страница с hero остаётся без статьи, но с сайтом и автором', () => {
+test('страница с hero остаётся без статьи, но с сайтом, автором и студией', () => {
   const graph = graphOf({ localeRoot: SITE, page: null });
   assert.deepEqual(
     graph['@graph'].map((node) => node['@type']),
-    ['WebSite', 'Person', 'WebPage'],
+    ['WebSite', 'Person', 'Organization', 'WebPage'],
   );
 });
 
@@ -177,6 +177,13 @@ test('атлас — WebSite без Organization: автор Стас, изда�
   assert.deepEqual(home['@graph'].find((n) => n['@id'] === 'https://laviolab.com/#organization'),
     { '@type': 'Organization', '@id': 'https://laviolab.com/#organization', name: 'LaVioLab', url: 'https://laviolab.com/' });
   assert.ok(!('sameAs' in web), 'source-code repo is not the resource');
+});
+
+test('компактный узел студии — на каждой странице, один', () => {
+  for (const g of [graphOf({ localeRoot: SITE, homeLang: 'en' }), graphOf({ localeRoot: RU, page })]) {
+    assert.deepEqual(g['@graph'].filter((n) => n['@id'] === 'https://laviolab.com/#organization'),
+      [{ '@type': 'Organization', '@id': 'https://laviolab.com/#organization', name: 'LaVioLab', url: 'https://laviolab.com/' }]);
+  }
 });
 
 const ruHome = { url: RU, name: 'Pet Project Atlas', description: 'Руководство.', inLanguage: 'ru', about: routeTopics('ru') };
