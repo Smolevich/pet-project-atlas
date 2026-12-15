@@ -175,8 +175,8 @@ for (const file of htmlFiles(dist)) {
   }
   checkPageNode(rel, html, graph, canonical);
   collectRefs(graph, rel);
-  // Свои Person, Organization и WebSite, на которые ссылается страница, определены в её же графе, по разу (ТЗ Любы 6395).
-  const ownId = /^https:\/\/([a-z0-9-]+\.)?(laviolab|smolevich)\.com\/#(organization|website|person|liubov)$/;
+  // Свои Person, Organization, WebSite, Service и Blog, на которые ссылается страница, определены в её же графе, по разу (ТЗ Любы 6395, 6399).
+  const ownId = /^https:\/\/([a-z0-9-]+\.)?(laviolab|smolevich)\.com\/([^#]*\/)?#(organization|website|person|liubov|service|blog)$/;
   const pageIds = graph.map((n) => n['@id']).filter(Boolean);
   for (const { id } of refs.filter((r) => r.file === rel)) if (ownId.test(id) && !pageIds.includes(id)) fail(rel, `свой узел не определён на странице: ${id}`);
   for (const id of new Set(pageIds)) if (ownId.test(id) && pageIds.filter((x) => x === id).length > 1) fail(rel, `узел повторяется: ${id}`);
