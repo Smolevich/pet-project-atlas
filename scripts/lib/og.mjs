@@ -3,6 +3,7 @@ import site from '../../src/seo/site.json' with { type: 'json' };
 
 const isMeta = (tag, property) => tag.tag === 'meta' && tag.attrs?.property === property;
 const og = (property, content) => ({ tag: 'meta', attrs: { property, content } });
+const twitter = (name, content) => ({ tag: 'meta', attrs: { name, content } });
 const langOf = (lang) => site.langs[lang] ?? site.langs.en;
 
 /**
@@ -33,7 +34,9 @@ export function openGraphTags(head, { lang, website }) {
   const conf = langOf(lang);
   const title = ogTitle(head, conf.siteName);
   const own = new Set(['og:title', 'og:type', 'og:locale', 'og:locale:alternate']);
-  const kept = head.filter((t) => !own.has(t.attrs?.property));
+  const twitterOwn = new Set(['twitter:title', 'twitter:description', 'twitter:image']);
+  const kept = head.filter((t) => !own.has(t.attrs?.property) && !twitterOwn.has(t.attrs?.name));
+  const description = kept.find((t) => isMeta(t, 'og:description'))?.attrs.content;
   const urlAt = kept.findIndex((t) => isMeta(t, 'og:url'));
 
   const fixed = [
@@ -48,8 +51,10 @@ export function openGraphTags(head, { lang, website }) {
     og('og:image:width', String(site.ogImage.width)),
     og('og:image:height', String(site.ogImage.height)),
     og('og:image:alt', conf.ogAlt),
-    // Same file as og:image: X reads twitter:image first, so a Russian page must not show the English card there.
-    { tag: 'meta', attrs: { name: 'twitter:image', content: conf.ogImage } },
+    // X reads twitter:* before og:*, so the card must carry the same title, text and image as og:*.
+    ...(title ? [twitter('twitter:title', title)] : []),
+    ...(description ? [twitter('twitter:description', description)] : []),
+    twitter('twitter:image', conf.ogImage),
   ];
   if (urlAt === -1) return [...kept, ...fixed, ...added];
   return [...kept.slice(0, urlAt), ...fixed, ...kept.slice(urlAt), ...added];
