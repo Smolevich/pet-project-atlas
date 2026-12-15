@@ -117,6 +117,8 @@ for (const file of htmlFiles(dist)) {
   for (const [, href] of html.matchAll(/href="(https:\/\/laviolab\.com(?:\/ru)?\/)"/g)) {
     if (href !== studioHome) fail(rel, `ссылка на студию ${href}, ожидалось ${studioHome}`);
   }
+  // Видимая ссылка на GEO-услугу студии в подвале (PP-920): на всех страницах, страница одна — русская.
+  if (!html.includes('href="https://laviolab.com/ru/geo-prodvizhenie/"')) fail(rel, 'нет ссылки на GEO-услугу LaVioLab в подвале');
 
   // Язык карточки — язык текста: fallback-страница под /ru/ отдаёт английский и ведёт og:url на оригинал.
   const ogUrl = meta(html, 'property', 'og:url');

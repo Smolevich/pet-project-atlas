@@ -22,6 +22,8 @@ export type FooterStrings = {
   publishedBy: string;
   /** Главная студии на языке читателя; JSON-LD и llms.txt держат корневой адрес. */
   studioHref: string;
+  /** Ссылка на GEO-услугу студии: страница есть только по-русски, английская подпись это говорит. */
+  geoService: string;
   /** Заголовок блока источников. */
   sources: string;
   /** Пометка у собственного замера: публичной ссылки у него нет. */
@@ -94,6 +96,7 @@ const EN: FooterStrings = {
   termsHref: '/terms/',
   publishedBy: 'Published by',
   studioHref: 'https://laviolab.com/',
+  geoService: 'GEO promotion (in Russian)',
   sources: 'Sources',
   ownMeasurement: 'own measurement',
   figuresRead: 'Figures on this page were read on',
@@ -114,6 +117,7 @@ const RU: FooterStrings = {
   termsHref: '/ru/terms/',
   publishedBy: 'Издатель —',
   studioHref: 'https://laviolab.com/ru/',
+  geoService: 'GEO-продвижение',
   sources: 'Источники',
   ownMeasurement: 'свой замер',
   figuresRead: 'Цифры на странице сняты',
@@ -122,6 +126,9 @@ const RU: FooterStrings = {
   scopeWordPlural: (scope) => RU_SCOPES_PLURAL[scope] ?? RU_SCOPES[scope] ?? scope,
   measuredOn: (date) => `снято ${date}`,
 };
+
+/** Русская страница GEO-услуги студии: одна на обе локали атласа. */
+export const GEO_SERVICE_HREF = 'https://laviolab.com/ru/geo-prodvizhenie/';
 
 /** Корневая локаль (undefined) и любая незнакомая читают английский набор. */
 export function footerStringsFor(locale?: string): FooterStrings {
