@@ -157,6 +157,8 @@ export function webPageNode({ url, name, description, inLanguage, about, siteRoo
 export function pageGraph({ siteRoot, localeRoot, siteName, webPage, page, homeLang }) {
   const graph = [
     websiteNode({ siteRoot, name: siteName }),
+    // Компактный узел автора на каждой странице: author ссылается на него по @id, полная биография — на smolevich.com/about/.
+    site.website.person,
     // Компактный узел студии — одинаковый на всех наших сайтах; полный — только на laviolab.com.
     ...(homeLang ? [site.website.studio] : []),
   ];
