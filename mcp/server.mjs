@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleMessage, parseError } from './lib/protocol.mjs';
+import { TOOLS, handleMessage, parseError } from './lib/protocol.mjs';
+import { classifyClient, isTeam, openUsageStore, parseTeamIps } from './lib/usage.mjs';
 
 const MAX_BODY = 64 * 1024;
 const ENDPOINT = '/mcp';
@@ -42,15 +43,46 @@ async function readBody(req) {
   return Buffer.concat(parts).toString('utf8');
 }
 
+/** Что из сообщения идёт в счётчик: метод, инструмент, ошибка. Без аргументов. */
+function usageOf(message, reply) {
+  if (!reply || !['initialize', 'tools/call'].includes(message?.method)) return null;
+  // Имя инструмента приходит от клиента: незнакомое не пишем как есть.
+  const name = message.params?.name;
+  const tool = message.method !== 'tools/call' ? null : TOOLS.some((t) => t.name === name) ? name : 'unknown';
+  return { method: message.method, tool, error: Boolean(reply.error || reply.result?.isError) };
+}
+
 /** Пачка или одно сообщение → ответы; только уведомления — 202 без тела. */
-function respond(payload, index, info) {
+function respond(payload, index, info, track) {
   const batch = Array.isArray(payload);
-  const replies = (batch ? payload : [payload]).map((m) => handleMessage(m, index, info)).filter(Boolean);
+  const replies = (batch ? payload : [payload])
+    .map((m) => {
+      const started = performance.now();
+      const reply = handleMessage(m, index, info);
+      const usage = usageOf(m, reply);
+      if (usage) track({ ...usage, clientName: m.params?.clientInfo?.name, durationMs: performance.now() - started });
+      return reply;
+    })
+    .filter(Boolean);
   if (!replies.length) return { status: 202 };
   return { status: 200, body: batch ? replies : replies[0] };
 }
 
-export function createAtlasServer(index) {
+/** Запись в счётчик не должна ронять ответ: сбой хранилища только в лог. */
+function tracker(usage, req, url, teamIps) {
+  const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim();
+  const userAgent = String(req.headers['user-agent'] ?? '');
+  const team = isTeam({ query: url.searchParams.get('team'), header: req.headers['x-atlas-team'], ip, teamIps });
+  return ({ clientName, ...call }) => {
+    try {
+      usage.record({ ...call, client: classifyClient(userAgent, clientName), ip, userAgent, team });
+    } catch (err) {
+      console.error('usage:', err.message);
+    }
+  };
+}
+
+export function createAtlasServer(index, { usage = openUsageStore(null), teamIps = [] } = {}) {
   const info = { version: index.version };
   return createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -66,7 +98,7 @@ export function createAtlasServer(index) {
       return send(res, err instanceof RangeError ? 413 : 400, parseError());
     }
     try {
-      const { status, body } = respond(payload, index, info);
+      const { status, body } = respond(payload, index, info, tracker(usage, req, url, teamIps));
       return send(res, status, body);
     } catch (err) {
       console.error(err);
@@ -80,7 +112,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const indexPath = process.env.ATLAS_MCP_INDEX ?? path.join(here, 'index.json');
   const port = Number(process.env.ATLAS_MCP_PORT ?? 8770);
   const index = JSON.parse(readFileSync(indexPath, 'utf8'));
-  createAtlasServer(index).listen(port, '127.0.0.1', () => {
+  const usage = openUsageStore(process.env.ATLAS_MCP_USAGE_DB);
+  const teamIps = parseTeamIps(process.env.ATLAS_MCP_TEAM_IPS);
+  createAtlasServer(index, { usage, teamIps }).listen(port, '127.0.0.1', () => {
     console.log(`atlas mcp ${index.version}: ${index.pages.length} pages on 127.0.0.1:${port}${ENDPOINT}`);
   });
 }
