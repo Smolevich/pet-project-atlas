@@ -6,6 +6,11 @@ After=network.target
 ExecStart=/usr/bin/node /opt/atlas-mcp/server.mjs
 Environment=ATLAS_MCP_PORT=8770
 Environment=NODE_ENV=production
+# Счётчик вызовов для дашборда; читатель — root на том же хосте.
+Environment=ATLAS_MCP_USAGE_DB=/var/lib/atlas-mcp/usage.db
+StateDirectory=atlas-mcp
+# ATLAS_MCP_TEAM_IPS — адреса наших машин, через запятую; файла может не быть.
+EnvironmentFile=-/etc/atlas-mcp/team.env
 Restart=always
 RestartSec=2
 

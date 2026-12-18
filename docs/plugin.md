@@ -148,10 +148,18 @@ them, only the published pages.
   writes `dist-mcp/index.json` next to the server files. A page appears in search the moment it is
   merged. Only translated Russian pages are indexed, because the index reads sources, not the
   fallback routes Starlight generates.
-- **No runtime dependencies.** The server is `node:http` and the two pure modules in `mcp/lib/`;
+- **No runtime dependencies.** The server is `node:http` and the pure modules in `mcp/lib/` (plus built-in `node:sqlite` for the counter);
   `content.mjs` (YAML, slugs) runs only at build time. The host needs `node` and nothing from npm.
 - **Stateless Streamable HTTP.** POST only, JSON responses, no sessions and no SSE: the server has
   nothing to push. GET is 405 by the spec's own allowance.
+- **Usage counter.** `mcp/lib/usage.mjs` writes one SQLite row per `initialize` and `tools/call`
+  to `ATLAS_MCP_USAGE_DB`: time, method, tool (known names only), client class (`chatgpt`, `codex`,
+  `claude`, `other` from User-Agent and `clientInfo`), a visitor hash with a daily salt that is
+  dropped next day, a team flag, duration and error. No arguments, no query text, no addresses.
+  Our own calls are marked by `?team=1` in the server URL, an `X-Atlas-Team: 1` header, or an
+  address in `ATLAS_MCP_TEAM_IPS`. ChatGPT calls come from OpenAI's addresses, so for ChatGPT
+  "ours" and "theirs" cannot be told apart. Skills run on the client and never reach the counter.
+  Unset `ATLAS_MCP_USAGE_DB` and the counter is off.
 - **Section anchors** come from `github-slugger`, the same one Starlight uses, so a link from
   `search_playbook` lands on the heading it quoted.
 

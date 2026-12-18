@@ -14,7 +14,7 @@ import { SECTIONS } from './lib/sections.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DOCS = path.join(ROOT, 'src/content/docs');
-const RUNTIME = ['server.mjs', 'lib/protocol.mjs', 'lib/search.mjs', 'atlas-mcp.service'];
+const RUNTIME = ['server.mjs', 'lib/protocol.mjs', 'lib/search.mjs', 'lib/usage.mjs', 'atlas-mcp.service'];
 
 async function sourceFiles(dir) {
   const out = [];
