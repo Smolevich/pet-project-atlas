@@ -12,11 +12,13 @@ export type FooterStrings = {
   issueTitle: (page: string) => string;
   /** Справка к плагину: каталоги Claude и OpenAI ждут её рядом с сайтом. */
   privacy: string;
-  /** Абзац о счётчике визитов на /privacy/: русский — отдельным блоком той же страницы. */
+  /** Адрес справки: у неё, как и у условий, есть русская версия (PP-2465). */
+  privacyHref: string;
+  /** Абзац о счётчике визитов на странице справки своего языка. */
   dataWeCollect: string;
   dataWeCollectHref: string;
   terms: string;
-  /** Адрес условий: у них есть русская версия, у privacy — нет. */
+  /** Адрес условий: у них есть русская версия. */
   termsHref: string;
   /** Строка копирайта, единая на сайтах студии (PP-920): head + ссылка «LaVioLab» + tail. */
   copyrightHead: string;
@@ -87,6 +89,7 @@ const EN: FooterStrings = {
   didNotHelp: 'This did not help',
   issueTitle: (page) => `Did not help: ${page}`,
   privacy: 'Privacy',
+  privacyHref: '/privacy/',
   dataWeCollect: 'What data we collect',
   dataWeCollectHref: '/privacy/#what-data-we-collect',
   terms: 'Terms of use',
@@ -107,8 +110,9 @@ const RU: FooterStrings = {
   didNotHelp: 'Страница не помогла',
   issueTitle: (page) => `Страница не помогла: ${page}`,
   privacy: 'Конфиденциальность',
+  privacyHref: '/ru/privacy/',
   dataWeCollect: 'Какие данные мы собираем',
-  dataWeCollectHref: '/privacy/#kakie-dannye-my-sobiraem',
+  dataWeCollectHref: '/ru/privacy/#kakie-dannye-my-sobiraem',
   terms: 'Условия использования',
   termsHref: '/ru/terms/',
   copyrightHead: '© 2026 Pet Project Atlas разработано ',

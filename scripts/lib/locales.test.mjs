@@ -157,3 +157,17 @@ test('русская страница-компонент из src/pages счит
   assert.equal(isFallbackPath('/ru/terms/', written), false);
   assert.equal(written.has('/terms/'), false);
 });
+
+// Регрессия PP-2465: переключатель языка Starlight на /privacy/ вёл на /ru/privacy/,
+// а русской справки не было — Google нашёл 404. У каждой страницы-компонента
+// корневой локали должна быть русская пара.
+test('у каждой страницы-компонента из src/pages есть русская версия', () => {
+  const pages = readAstroPageFiles(new URL('../../src/pages/', import.meta.url));
+  const written = writtenTranslations(pages);
+  const missing = pages
+    .filter((f) => !f.startsWith('ru/'))
+    .map(docUrlPath)
+    .filter((url) => !written.has(russianPath(url)));
+
+  assert.deepEqual(missing, []);
+});
