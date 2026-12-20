@@ -37,7 +37,7 @@ If a line makes you ask why, the answer is on the page it links to. I wrote the 
 - [ ] Add JSON-LD with `sameAs` for your profiles and listings — a block of machine-readable facts about the page. Google documents it for the Knowledge Graph; for AI citation nobody has measured it — [citability](/geo/citable-pages/)
 - [ ] If you run more than one site, give yourself one `@id` on the main site and repeat the same `Person` with the same `sameAs` list on every other site. `sameAs` holds outside profiles only, never your own sites — [many sites](/geo/one-person-many-sites/)
 - [ ] Publish `llms.txt` only if you ship developer docs. Name only pages that exist. My log records 0 fetches by AI agents in 16 days — [crawlers](/geo/llms-txt-and-crawlers/)
-- [ ] Ask ChatGPT, Claude, Perplexity and the rest the questions your users type, logged out and without your brand name. Write down whether each answer names your site. After a change, ask the same list again a week later and compare totals only — [asking assistants](/geo/asking-the-assistants/)
+- [ ] Check whether ChatGPT, Claude and Perplexity name your site when asked about the problem it solves — [asking assistants](/geo/asking-the-assistants/)
 - [ ] Put the product's function into its platform name, in the audience's script. Platform search matches the name, not the description — [platform](/distribution/in-platform-visibility/)
 - [ ] Write the listing card once, then submit in small tagged batches — [catalogs](/distribution/catalogs/)
 - [ ] Answer questions where the shortlists get written, and say the product is yours. Never ask for upvotes — [communities](/distribution/communities/)
