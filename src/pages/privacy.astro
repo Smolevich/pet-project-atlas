@@ -8,13 +8,14 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 <StarlightPage
   frontmatter={{
     title: 'Privacy',
-    description: 'LaVioLab Atlas, the plugin for Claude Code, Codex and ChatGPT, collects no personal data. What it runs and where it connects.',
+    description: 'LaVioLab Atlas, the plugin for Claude Code, Codex and ChatGPT: what it runs, where it connects and what its MCP server records about each call.',
   }}
 >
   <p>
-    <strong>LaVioLab Atlas collects no personal data.</strong> It has no telemetry, no analytics and no
-    accounts. The one thing that reaches the author's server is a call to its read-only search tools,
-    described below, and nothing from it is stored.
+    <strong>LaVioLab Atlas has no telemetry and no accounts.</strong> The skills send nothing anywhere on
+    their own. The one thing that reaches the author's server is a call to its read-only search tools.
+    The server counts those calls: one row per call, without the words of the call and without your IP
+    address. What the row holds, why and for how long is described below.
   </p>
 
   <h2 id="what-the-plugin-is">What the plugin is</h2>
@@ -38,12 +39,55 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
       your files, your chat or your site address.
     </li>
     <li>
-      <strong>What it keeps:</strong> nothing. The server answers from a fixed copy of the atlas and does
-      not write the arguments anywhere. The web server in front of it keeps a standard access log for 14
-      days: IP address, time, path and user agent, never the request body.
+      <strong>What it records:</strong> the server answers from a fixed copy of the atlas. For every
+      connection (<code>initialize</code>) and every tool call (<code>tools/call</code>) it writes one row
+      to a database on the same server. The row holds:
+      <ul>
+        <li>the time of the call, in UTC;</li>
+        <li>the method, <code>initialize</code> or <code>tools/call</code>;</li>
+        <li>
+          the tool name, if it is one of the four above; any other name is written as
+          <code>unknown</code>;
+        </li>
+        <li>
+          the client class, <code>chatgpt</code>, <code>codex</code>, <code>claude</code> or
+          <code>other</code>, guessed from the user agent and the client name the assistant sends;
+        </li>
+        <li>
+          a visitor hash: the first 16 characters of a SHA-256 of your IP address and user agent mixed with
+          a random salt (details below);
+        </li>
+        <li>
+          a flag marking the author's own calls, set by a marker in the server address or a request header,
+          or by a list of the author's own IP addresses;
+        </li>
+        <li>how long the answer took, in milliseconds;</li>
+        <li>whether the call ended in an error.</li>
+      </ul>
+      It does not write the arguments of a call, the words of a search, your IP address or your user agent.
     </li>
     <li>
-      <strong>Who it shares with:</strong> nobody. There are no third-party services behind it.
+      <strong>The visitor hash:</strong> the salt is random and one per UTC day, so calls from the same
+      address and user agent within a day get the same hash. The first call of the next day creates a new
+      salt and deletes the old one. While a day's salt exists, someone with access to the server could
+      check a hash against a known address. Once it is deleted, hashes from different days cannot be tied
+      to each other or to an address.
+    </li>
+    <li>
+      <strong>Why:</strong> to see how often the tools are called, which ones and from which assistant,
+      and to tell the author's own test calls from everyone else's.
+    </li>
+    <li>
+      <strong>How long:</strong> there is no expiry. The server never deletes these rows; they stay until
+      the author deletes them by hand. Only the daily salt is deleted, as described above.
+    </li>
+    <li>
+      <strong>The web server in front of it</strong> keeps a standard access log for 14 days: IP address,
+      time, path and user agent, never the request body.
+    </li>
+    <li>
+      <strong>Who it shares with:</strong> nobody. There are no third-party services behind it, and the
+      counter is read only on the server itself.
     </li>
   </ul>
 
@@ -98,6 +142,10 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     The site also uses Cloudflare Web Analytics, which counts page views and measures how fast pages
     load. It too sets no cookies, stores nothing in your browser and does not fingerprint it.
   </p>
+  <p>
+    The plugin's MCP server keeps its own call counter, separate from the site's. What it records is listed
+    under <a href="#mcp-server">The MCP server</a> above.
+  </p>
 
   <h2 id="kakie-dannye-my-sobiraem" lang="ru">Какие данные мы собираем</h2>
   <p lang="ru">
@@ -109,6 +157,28 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     связать два ваших визита. Мы не продаём эти данные и не используем их для рекламы. Записи хранятся в нашей базе данных на Cloudflare.
     Ещё на сайте работает Cloudflare Web Analytics: он считает просмотры страниц и замеряет, как быстро
     они открываются. Он тоже не ставит cookie, ничего не хранит в браузере и не снимает его отпечаток.
+  </p>
+  <p lang="ru">
+    MCP-сервер плагина (<code>https://atlas.smolevich.com/mcp</code>) ведёт свой счётчик вызовов, в базе
+    на том же сервере. На каждое подключение (<code>initialize</code>) и каждый вызов инструмента
+    (<code>tools/call</code>) он пишет одну строку: время вызова по UTC, метод, имя инструмента (незнакомое
+    имя пишется как <code>unknown</code>), класс клиента — <code>chatgpt</code>, <code>codex</code>,
+    <code>claude</code> или <code>other</code>, его угадывают по User-Agent и имени клиента, которое
+    присылает ассистент, — хэш посетителя, отметку «вызов автора», длительность ответа в миллисекундах и
+    была ли ошибка. Аргументы вызова, текст поиска, IP-адрес и User-Agent сервер не записывает.
+  </p>
+  <p lang="ru">
+    Хэш посетителя — первые 16 символов SHA-256 от IP-адреса и User-Agent со случайной солью. Соль одна на
+    сутки по UTC, поэтому вызовы с одного адреса и User-Agent внутри суток получают один хэш. Первый вызов
+    следующих суток создаёт новую соль и удаляет старую. Пока соль суток не удалена, тот, у кого есть доступ
+    к серверу, может сверить хэш с известным адресом; после удаления хэши разных дней не связать ни между
+    собой, ни с адресом. Отметку «вызов автора» ставит метка в адресе сервера или заголовке запроса либо
+    список IP-адресов автора.
+  </p>
+  <p lang="ru">
+    Счётчик нужен, чтобы видеть, как часто и какие инструменты вызывают и из какого ассистента, и отделять
+    проверочные вызовы автора от остальных. Срока хранения у строк нет: сервер их не удаляет, они лежат,
+    пока автор не удалит их вручную. Удаляется только суточная соль. Никому эти записи не передаются.
   </p>
 
   <h2 id="this-site">This site</h2>
@@ -136,5 +206,5 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     Questions: <a href="https://github.com/Smolevich/pet-project-atlas/issues">open an issue</a> in the
     repository. Source code: <a href="https://github.com/Smolevich/pet-project-atlas">github.com/Smolevich/pet-project-atlas</a>.
   </p>
-  <p>Last updated 14 December 2026.</p>
+  <p>Last updated 20 December 2026.</p>
 </StarlightPage>

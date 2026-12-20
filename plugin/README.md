@@ -42,11 +42,22 @@ you to approve it, one step at a time.
 
 ## Data and privacy
 
-LaVioLab Atlas collects nothing. It has no telemetry and no analytics. The tool server gets only the
-arguments of a tool call, such as the words of a search, answers from the published atlas and stores
-nothing; the web server in front of it keeps the usual access log (address, time, path, never the
-request body). The rest of the network traffic is what is listed above: the sites you ask it to check.
-The full privacy note and the terms of use are linked from the plugin's listing.
+LaVioLab Atlas has no telemetry and no accounts, and the skills send nothing on their own. The tool
+server gets the arguments of a tool call, such as the words of a search, and answers from the
+published atlas. It does not write the arguments down.
+
+It does count its calls. For every connection and every tool call it writes one row to a database on
+the same machine: the time, the method, the tool name, the client class (ChatGPT, Codex, Claude or
+other, guessed from the client name and the identification header the client sends), a visitor
+hash, a flag for the author's own calls, how long the answer took and whether it failed. The visitor
+hash is cut from a SHA-256 of the IP address and that header with a random salt that is replaced
+every UTC day, the old one deleted. The IP address and the header themselves are not written. The rows have no expiry: the server never
+deletes them. They exist to see which tools are used and from which assistant, and nobody else gets
+them.
+
+The web server in front of it keeps the usual access log (address, time, path, never the request
+body). The rest of the network traffic is what is listed above: the sites you ask it to check. The
+full privacy note and the terms of use are linked from the plugin's listing.
 
 ## Support
 
