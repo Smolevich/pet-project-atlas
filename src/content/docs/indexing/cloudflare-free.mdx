@@ -3,7 +3,7 @@ title: What Cloudflare's free plan gives a side project
 sidebar:
   order: 4
 description: Free DNS, proxy, cache, operational analytics, Access, Tunnel and bot controls — which problem each one solves, and which switches can hide a public site from crawlers.
-updated: 2026-11-26
+updated: 2026-12-20
 sources:
   - What the Free website plan includes — https://www.cloudflare.com/plans/
   - Free authoritative DNS and what changes at the registrar — https://developers.cloudflare.com/dns/faq/
@@ -52,7 +52,9 @@ Zone Analytics reads requests seen by Cloudflare's edge. On the Free plan it inc
 
 That is operational data, not product analytics. It cannot tell you whether a person activated, paid or returned; those facts have to be recorded by the product as described in [what an event row has to carry](/analytics/product-metrics/).
 
-Cloudflare Web Analytics is a separate product that uses a browser beacon. Atlas does not add that beacon or any third-party analytics script. A feature being free is not a reason to break the privacy promise of the site using it.
+Cloudflare Web Analytics is a separate product that uses a browser beacon — a script that sends page views and load timings to Cloudflare. Atlas runs it. The tag sits in the site's shared head, `src/components/Head.astro`, so every page carries it; the zone does not inject it.
+
+I added it when I wanted page views without cookies, and it sets none. You can see it in the page source as `static.cloudflareinsights.com/beacon.min.js`, and the [privacy page](/privacy/) lists it next to the site's own counter. The plan offering it for free was not the reason, and the privacy page was updated the same day.
 
 ### When Access and Tunnel belong in the design
 
@@ -82,7 +84,7 @@ I skip it when the existing platform already provides the same boundary and I ha
 - **Assuming the orange cloud caches HTML.** Static files were cache hits while the document still came from the site on every request. The default behavior was working; my assumption was wrong.
 - **Looking only in the site log for a block.** A refusal made at the edge never reached that log. It appeared in Cloudflare's security events instead.
 - **Putting Access in front of public docs.** The page looked perfect in my signed-in browser and vanished for every anonymous fetch. Public reference content has to stay public.
-- **Adding a browser beacon because the plan offered one.** It answered no product question I had and changed the privacy story. I left it out of Atlas.
+- **Adding a browser beacon because the plan offered one.** At first it answered no product question I had, so Atlas went without it. It went in later, when I wanted page views without cookies, together with a line on the privacy page.
 - **Treating Tunnel as an SEO setting.** It changes the path to an application. Crawlers still judge the public response, canonical, content and links.
 
 ## Verify
@@ -123,7 +125,7 @@ I skip it when the existing platform already provides the same boundary and I ha
   {
     id: 'atlas-web-analytics',
     question: 'Does Atlas install Cloudflare Web Analytics?',
-    answer: 'No. Atlas ships no Web Analytics beacon and no third-party analytics script. This page describes a feature of the plan; it does not enable that feature on the site.',
+    answer: 'Yes. Since December 2026 the site loads the Web Analytics beacon from its own shared head; the zone does not inject it. It counts page views and load speed without cookies, as the privacy page says.',
   },
 ]} />
 
