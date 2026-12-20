@@ -7,7 +7,7 @@ description: People ask an assistant for a tool like yours and get a competitor.
 
 Someone describes your problem to an assistant and gets a shortlist without you on it. A search page has ten slots and a scroll below them, so a weak position can still be found. An assistant's answer has room for a few sources, and outside them you are absent.
 
-Seven pages, in this order.
+Eight pages, in this order.
 
 [AI crawlers and llms.txt](/geo/llms-txt-and-crawlers/) is about access. Which agents exist, who owns them, where a block actually lives — it is often not in `robots.txt` at all — and what belongs in `llms.txt`.
 
@@ -22,5 +22,7 @@ Seven pages, in this order.
 [Checking whether assistants name you](/geo/asking-the-assistants/) is the measurement. Ten fixed questions, six assistants, logged out, two runs a week apart, and why one answer proves nothing.
 
 [One person, many sites](/geo/one-person-many-sites/) is about being recognised. If you run several sites, the same markup on each tells search and assistants they belong to one person and one studio.
+
+[SPA and AI search: what to check](/geo/spa-and-ai-search/) is for sites built in JavaScript. My React site showed "Loading..." to every reader that does not run scripts, and the page lists the five checks I run now, with commands for an agent.
 
 Start with access. If you never let a crawler in, it will not see the page, and then it does not matter how well the page is written.
