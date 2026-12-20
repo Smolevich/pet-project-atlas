@@ -3,7 +3,7 @@ title: Настоящий краулер или подделка
 sidebar:
   order: 4
 description: Имя бота в User-Agent ничего не доказывает. Как Cloudflare подтверждает краулер, что видно на бесплатном тарифе, запрос GraphQL, который отделяет настоящих от подделок, и одно правило WAF — с цифрами за тридцать дней по моей зоне.
-updated: 2026-11-14
+updated: 2026-12-20
 sources:
   - Cloudflare GraphQL Analytics, site voice.smolevich.com, measured 2026-10-18
   - Cloudflare GraphQL Analytics, site smolevich.com, measured 2026-10-17
@@ -24,7 +24,11 @@ sources:
   - Почему Perplexity больше не подтверждённый бот — https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/
   - Cloudflare GraphQL firewall events, site smolevich.com, measured 2026-10-24
   - Опубликованные исходящие адреса Anthropic — https://platform.claude.com/docs/en/api/ip-addresses
-  - Список краулеров Anthropic bots.json — https://claude.com/crawling/bots.json
+  - Список краулеров Anthropic bots.json, собран 2026-12-19, проверен 2026-12-20 — https://claude.com/crawling/bots.json
+  - Статья Anthropic, которая ведёт на этот список, обновлена 2026-11-04 — https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+  - Страница Perplexity о краулерах и правило Cloudflare, которое она советует, проверено 2026-12-20 — https://docs.perplexity.ai/docs/resources/perplexity-crawlers
+  - Опубликованные адреса PerplexityBot, собраны 2026-11-18, проверены 2026-12-20 — https://www.perplexity.ai/perplexitybot.json
+  - Опубликованные адреса Perplexity-User, проверены 2026-12-20 — https://www.perplexity.ai/perplexity-user.json
   - Кто анонсирует части 160.79.104.0/21, RIPEstat — https://stat.ripe.net/resource/160.79.104.0/21
   - Чей блок 160.79.104.0/21, ARIN — https://search.arin.net/rdap/?query=160.79.104.0
 ---
@@ -122,13 +126,22 @@ WAF custom rule — фильтр, который Cloudflare прогоняет �
  or lower(http.user_agent) contains "oai-searchbot"
  or lower(http.user_agent) contains "chatgpt-user"
  or lower(http.user_agent) contains "googlebot"
- or lower(http.user_agent) contains "bingbot")
+ or lower(http.user_agent) contains "bingbot"
+ or lower(http.user_agent) contains "perplexitybot")
 and not cf.client.bot
+and not (lower(http.user_agent) contains "perplexitybot"
+         and ip.src in {107.20.236.150 18.210.92.235 18.97.1.228 18.97.9.100 18.97.9.101 18.97.9.102 18.97.9.103 18.97.9.96 18.97.9.97 18.97.9.98 18.97.9.99 3.222.232.239 3.224.62.45 3.41.218.160 3.41.218.161 3.41.218.162 3.41.218.163 3.41.218.164 3.41.218.165 3.41.218.166 3.41.218.167})
 ```
 
 Действие — **Block**. `lower()` и `contains` заменяют regex, которого на бесплатном тарифе нет, а `not cf.client.bot` значит «Cloudflare этот запрос не подтвердил». Та же проверка через поле категории — `cf.verified_bot_category eq ""`.
 
-PerplexityBot я в правило не включил нарочно. Под этим именем не подтверждено ничего, и правило заблокировало бы настоящий краулер вместе с подделками. На моём voice-сайте это 141 запрос, и выглядели они настоящими.
+PerplexityBot требует последнего условия. Под этим именем Cloudflare не подтверждает ничего, и одного `not cf.client.bot` хватило бы, чтобы заблокировать настоящий краулер вместе с подделками. На моём voice-сайте это 141 запрос, и выглядели они настоящими.
+
+Документация самой Perplexity, проверена 2026-12-20, не советует бота пропускать мимо правила. Она публикует адреса краулера в `perplexitybot.json` и просит сверять User-Agent с этим списком. В файле, который я скачал, 21 адрес, собран он 2026-11-18. Это и есть условие выше: PerplexityBot с этих адресов проходит, то же имя с любых других блокируется.
+
+Адреса вставлены в правило списком, поэтому при любом изменении файла они устаревают. Перед копированием сверьте поле `creationTime`.
+
+У `Perplexity-User` — агента, который открывает страницу, когда человек задаёт вопрос в Perplexity, — свой файл, `perplexity-user.json`. В его имени нет `perplexitybot`, так что это правило его не касается. Ещё Perplexity предупреждает, что правилом WAF Bot Fight Mode не обойти: если он включён, настоящий краулер всё равно может получить challenge.
 
 ### 7. Цифры по voice.smolevich.com
 
@@ -185,7 +198,9 @@ and not (http.user_agent contains "Claude-User"
          and ip.src in {160.79.104.0/21})
 ```
 
-`160.79.104.0/21` — ровно тот диапазон, который Anthropic публикует как свои исходящие адреса, а ARIN записывает блок на Anthropic, PBC. Список краулеров Anthropic `bots.json` тут не помогает: в нём 216.73.216.0/22 и отдельные адреса, 160.79.x там нет.
+`160.79.104.0/21` — один из двух диапазонов, которые Anthropic публикует как свои исходящие адреса, а ARIN записывает блок на Anthropic, PBC. Второй, `153.61.208.0/20`, назван на той же странице (проверено 2026-12-20). Там сказано, что каждый диапазон несёт разный трафик и что список неполный, поэтому исключение я оставил на том диапазоне, где сам видел Claude-User.
+
+Список краулеров Anthropic `bots.json`, на который ведёт её статья поддержки, тут не помогает. В копии от 2026-12-19 лежат 216.73.216.0/22, 153.61.208.192/27 и 13 отдельных адресов, а 160.79.x там нет. Файл пересобрали за день до моей проверки, так что перед копированием читайте его `creationTime`.
 
 Почему подсеть, а не ASN. По RIPEstat этот /21 анонсируют три сети: 160.79.106.0/24 — AS396982 (Google Cloud), 160.79.104.0/23 — AS399358 (Anthropic), 160.79.108.0/22 — AS16509 (Amazon). Claude-User ходит из части Google Cloud, но с того же AS396982 идут и подделки, так что исключение по ASN пропустило бы их вместе с настоящим Claude.
 
@@ -215,6 +230,6 @@ and not (http.user_agent contains "Claude-User"
 - Отправьте подделку сами: `curl -A "GPTBot/1.1" https://your-site/`. В следующей выгрузке она должна появиться с пустой `verifiedBotCategory`.
 - После того как развернёте правило, повторите тот же `curl`. Cloudflare должен ответить 403, а блок появится в **Security** → **Analytics** → **Events**.
 - Проверьте, что подтверждённые боты проходят. Их категории по-прежнему видны в фильтре вкладки **Traffic**.
-- Строки PerplexityBot прочитайте отдельно, прежде чем решать, блокировать ли его. Мои выглядели как настоящий краулер.
+- Строки PerplexityBot прочитайте отдельно. В **Sampled logs** на дашборде у каждого запроса виден IP, сверьте его с `perplexitybot.json`, прежде чем решать. Мои выглядели настоящими по имени и по пути, а IP у меня для них не было.
 
 Настройки доступа и кому принадлежит какой агент: [AI-crawler и llms.txt](/ru/geo/llms-txt-and-crawlers/). Тот же вопрос к логу nginx: [кто к вам на самом деле ходит](/ru/geo/who-actually-crawls-you/).

@@ -3,7 +3,7 @@ title: Real crawler or fake one
 sidebar:
   order: 4
 description: A bot name in the User-Agent proves nothing. How Cloudflare confirms a crawler, what the free plan shows, a GraphQL query that splits real from fake, and one WAF rule — with thirty days of numbers from my own zone.
-updated: 2026-11-14
+updated: 2026-12-20
 sources:
   - Cloudflare GraphQL Analytics, site voice.smolevich.com, measured 2026-10-18
   - Cloudflare GraphQL Analytics, site smolevich.com, measured 2026-10-17
@@ -24,7 +24,11 @@ sources:
   - Why Perplexity is no longer a verified bot — https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/
   - Cloudflare GraphQL firewall events, site smolevich.com, measured 2026-10-24
   - Anthropic's published outbound IP addresses — https://platform.claude.com/docs/en/api/ip-addresses
-  - Anthropic's crawler list bots.json — https://claude.com/crawling/bots.json
+  - Anthropic's crawler list bots.json, built 2026-12-19, checked 2026-12-20 — https://claude.com/crawling/bots.json
+  - Anthropic's article that points to that list, updated 2026-11-04 — https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+  - Perplexity's crawler page, with the Cloudflare rule it advises, checked 2026-12-20 — https://docs.perplexity.ai/docs/resources/perplexity-crawlers
+  - PerplexityBot's published addresses, built 2026-11-18, checked 2026-12-20 — https://www.perplexity.ai/perplexitybot.json
+  - Perplexity-User's published addresses, checked 2026-12-20 — https://www.perplexity.ai/perplexity-user.json
   - Who announces each part of 160.79.104.0/21, RIPEstat — https://stat.ripe.net/resource/160.79.104.0/21
   - Who owns 160.79.104.0/21, ARIN — https://search.arin.net/rdap/?query=160.79.104.0
 ---
@@ -122,13 +126,22 @@ Open **Security** → **Security rules**, create a custom rule, switch to **Edit
  or lower(http.user_agent) contains "oai-searchbot"
  or lower(http.user_agent) contains "chatgpt-user"
  or lower(http.user_agent) contains "googlebot"
- or lower(http.user_agent) contains "bingbot")
+ or lower(http.user_agent) contains "bingbot"
+ or lower(http.user_agent) contains "perplexitybot")
 and not cf.client.bot
+and not (lower(http.user_agent) contains "perplexitybot"
+         and ip.src in {107.20.236.150 18.210.92.235 18.97.1.228 18.97.9.100 18.97.9.101 18.97.9.102 18.97.9.103 18.97.9.96 18.97.9.97 18.97.9.98 18.97.9.99 3.222.232.239 3.224.62.45 3.41.218.160 3.41.218.161 3.41.218.162 3.41.218.163 3.41.218.164 3.41.218.165 3.41.218.166 3.41.218.167})
 ```
 
 Set the action to **Block**. `lower()` and `contains` stand in for regex, which the free plan does not have, and `not cf.client.bot` means "Cloudflare did not verify this request". The same test written through the category field is `cf.verified_bot_category eq ""`.
 
-PerplexityBot is left out on purpose. Since nothing under that name is verified, the rule would block the real crawler along with the fakes. On my voice site that was 141 requests that looked genuine.
+PerplexityBot needs the last clause. Cloudflare confirms nothing under that name, so `not cf.client.bot` alone would block the real crawler along with the fakes. On my voice site that was 141 requests that looked genuine.
+
+Perplexity's own documentation, checked 2026-12-20, does not say to leave the bot out. It publishes the crawler's addresses in `perplexitybot.json` and tells you to match the User-Agent against that list. The file I pulled holds 21 addresses and was built on 2026-11-18. That is the clause above: PerplexityBot from those addresses passes, the same name from anywhere else is blocked.
+
+The addresses are pasted into the rule, so they go stale when Perplexity changes the file. Compare the `creationTime` field before you copy them.
+
+`Perplexity-User`, the agent that opens a page when someone asks Perplexity a question, has its own file, `perplexity-user.json`. The name does not contain `perplexitybot`, so this rule never touches it. Perplexity also warns that a WAF rule cannot skip Bot Fight Mode, so with it switched on the real crawler may still get a challenge.
 
 ### 7. The numbers on voice.smolevich.com
 
@@ -185,9 +198,9 @@ and not (http.user_agent contains "Claude-User"
          and ip.src in {160.79.104.0/21})
 ```
 
-`160.79.104.0/21` is exactly the range Anthropic publishes as its outbound addresses, and ARIN lists the block as Anthropic, PBC. 
+`160.79.104.0/21` is one of the two ranges Anthropic publishes as its outbound addresses, and ARIN lists the block as Anthropic, PBC. The page, checked 2026-12-20, names a second one, `153.61.208.0/20`. It says each range carries a mix of traffic and that the list is not complete, so I keep the exception to the range where I saw Claude-User.
 
-Anthropic's crawler list `bots.json` does not help here. It holds 216.73.216.0/22 and single addresses, and no 160.79.x.
+Anthropic's crawler list `bots.json`, the one its support article points to, does not help here. The copy built on 2026-12-19 holds 216.73.216.0/22, 153.61.208.192/27 and 13 single addresses, and no 160.79.x. It was rebuilt the day before I checked, so read its `creationTime` before you copy anything.
 
 Why a subnet and not an ASN. RIPEstat shows the /21 announced by three networks: 160.79.106.0/24 by AS396982 (Google Cloud), 160.79.104.0/23 by AS399358 (Anthropic) and 160.79.108.0/22 by AS16509 (Amazon). Claude-User comes from the Google Cloud part. The fakes come from AS396982 too, so an exception by ASN would let them in.
 
@@ -217,6 +230,6 @@ After the fix, Claude-User from those addresses got 200 responses.
 - Send yourself a fake: `curl -A "GPTBot/1.1" https://your-site/`. It should show up in the next pull with an empty `verifiedBotCategory`.
 - After you deploy the rule, repeat that `curl`. It should return 403 from Cloudflare, and the block appears under **Security** → **Analytics** → **Events**.
 - Check that confirmed bots still get through. Their categories keep showing up in the **Traffic** tab filter.
-- Read the PerplexityBot rows separately, before you decide to block it. Mine looked like the real crawler.
+- Read the PerplexityBot rows separately. The sampled logs in the dashboard show each source IP, so compare it with `perplexitybot.json` before you decide. Mine looked like the real crawler by name and by path, and I had no IPs for them.
 
 Access settings and who owns which agent: [AI crawlers and llms.txt](/geo/llms-txt-and-crawlers/). The same question asked of an nginx log: [who actually crawls you](/geo/who-actually-crawls-you/).
