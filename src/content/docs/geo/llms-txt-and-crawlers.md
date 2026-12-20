@@ -3,12 +3,12 @@ title: AI crawlers and llms.txt
 sidebar:
   order: 1
 description: Which AI agents visit a site, who owns them, where access is really decided, and what belongs in llms.txt.
-updated: 2026-11-14
+updated: 2026-12-20
 sources:
   - Cloudflare GraphQL Analytics, site atlas.smolevich.com, measured 2026-08-13
   - nginx access log, dataset 2026-07-19..2026-08-12, measured 2026-08-12
   - RFC 9309, the robots.txt standard — https://www.rfc-editor.org/rfc/rfc9309.html
-  - OpenAI crawlers and what each does — https://developers.openai.com/api/docs/bots
+  - OpenAI crawlers and what each does, checked 2026-12-20 — https://developers.openai.com/api/docs/bots
   - Anthropic crawlers and how to block them — https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
   - Perplexity crawlers — https://docs.perplexity.ai/docs/resources/perplexity-crawlers
   - Google's crawlers and their user agents — https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
@@ -41,6 +41,7 @@ Sort the agents by job first, and decide afterwards. A search crawler, a trainin
 | `OAI-SearchBot` | OpenAI | Search index | You are gone from ChatGPT search results |
 | `ChatGPT-User` | OpenAI | Fetch on user request | Little — OpenAI documents that robots.txt may not apply to it |
 | `GPTBot` | OpenAI | Training corpus | Nothing in today's answers |
+| `OAI-AdsBot` | OpenAI | Checks landing pages submitted as ads on ChatGPT | Nothing, unless you submit ads on ChatGPT |
 | `Claude-SearchBot` | Anthropic | Search index | You are gone from Claude's web results |
 | `Claude-User` | Anthropic | Fetch on user request | A URL your reader pastes will not open in the chat |
 | `ClaudeBot` | Anthropic | Training corpus | Nothing in today's answers |
@@ -49,6 +50,8 @@ Sort the agents by job first, and decide afterwards. A search crawler, a trainin
 | `Google-Extended` | Google | Control token | Out of Gemini training and Vertex AI grounding |
 | `GoogleOther` | Google | Assorted internal fetches | Little in AI answers |
 | `CCBot` | Common Crawl | Open corpus for training | Nothing in today's answers |
+
+OpenAI publishes the addresses of each of its four agents, one JSON file per agent: [gptbot.json](https://openai.com/gptbot.json), [searchbot.json](https://openai.com/searchbot.json), [chatgpt-user.json](https://openai.com/chatgpt-user.json) and [adsbot.json](https://openai.com/adsbot.json). A name in the log is a claim, and the address is what checks it. I opened all four on 2026-12-20 and each answered 200.
 
 ### What goes in robots.txt when you want nothing unusual
 
