@@ -3,12 +3,12 @@ title: AI-crawler и llms.txt
 sidebar:
   order: 1
 description: Какие AI-агенты приходят на сайт, кому они принадлежат, где на самом деле решается доступ и что писать в llms.txt.
-updated: 2026-11-14
+updated: 2026-12-20
 sources:
   - Cloudflare GraphQL Analytics, site atlas.smolevich.com, measured 2026-08-13
   - nginx access log, dataset 2026-07-19..2026-08-12, measured 2026-08-12
   - RFC 9309, стандарт robots.txt — https://www.rfc-editor.org/rfc/rfc9309.html
-  - Краулеры OpenAI и их задачи — https://developers.openai.com/api/docs/bots
+  - Краулеры OpenAI и их задачи, проверено 2026-12-20 — https://developers.openai.com/api/docs/bots
   - Краулеры Anthropic и как их закрыть — https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
   - Краулеры Perplexity — https://docs.perplexity.ai/docs/resources/perplexity-crawlers
   - Краулеры Google и их user agent — https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
@@ -41,6 +41,7 @@ sources:
 | `OAI-SearchBot` | OpenAI | Поисковый индекс | Вас нет в результатах поиска ChatGPT |
 | `ChatGPT-User` | OpenAI | Загрузка по просьбе пользователя | Почти ничего — OpenAI пишет, что robots.txt здесь может не применяться |
 | `GPTBot` | OpenAI | Обучающий корпус | В сегодняшних ответах — ничего |
+| `OAI-AdsBot` | OpenAI | Проверка посадочных страниц, поданных как реклама в ChatGPT | Ничего, если вы не подаёте рекламу в ChatGPT |
 | `Claude-SearchBot` | Anthropic | Поисковый индекс | Вас нет в веб-результатах Claude |
 | `Claude-User` | Anthropic | Загрузка по просьбе пользователя | URL, который вставит ваш читатель, в чате не откроется |
 | `ClaudeBot` | Anthropic | Обучающий корпус | В сегодняшних ответах — ничего |
@@ -49,6 +50,8 @@ sources:
 | `Google-Extended` | Google | Управляющий токен | Вне обучения Gemini и grounding в Vertex AI |
 | `GoogleOther` | Google | Разные внутренние загрузки | В AI-ответах — почти ничего |
 | `CCBot` | Common Crawl | Открытый корпус для обучения | В сегодняшних ответах — ничего |
+
+OpenAI публикует адреса каждого из четырёх своих агентов, по одному JSON-файлу на агента: [gptbot.json](https://openai.com/gptbot.json), [searchbot.json](https://openai.com/searchbot.json), [chatgpt-user.json](https://openai.com/chatgpt-user.json) и [adsbot.json](https://openai.com/adsbot.json). Имя в логе — заявление. Проверяет его адрес, с которого пришёл запрос: сверьте его со списком этого агента, и подделка, которая пишет чужое имя со случайного сервера, сразу видна. Я открыл все четыре 20.12.2026, и каждый ответил кодом 200 сразу, без редиректа.
 
 ### Что писать в robots.txt, если ничего особенного не нужно
 

@@ -107,6 +107,15 @@ The repo is at 0.3.9. The directory serves only what was submitted, so **a new v
 ZIP submitted through the portal**; merging to `main` changes nothing in ChatGPT. The Claude directory
 has not published the plugin: 0.3.0 was refused there (see above).
 
+**Claude directory, version 0.3.8 (checked 2026-12-20).** The repo records the refusals of
+0.3.0 to 0.3.5, the reason for 0.3.7 (links in the manifest and `.mcp.json` only, per PR #75), and
+the merge of 0.3.8 on 2026-12-10. It does not record whether 0.3.8 was submitted or what the scan
+returned: the result of that check is not recorded, and unknown. The plugin is not listed in the
+Claude directory as far as the repo shows. When the result is known, write it here.
+
+**ChatGPT, version 0.3.9 (2026-12-20).** The 0.3.9 ZIP is uploaded to the ChatGPT portal as a draft
+and has not been sent for review. The directory still serves 0.3.0 until it is.
+
 **Renaming a heading in `SKILL.md` breaks the build** when an override points at it. That is on
 purpose: otherwise ChatGPT would quietly keep the old text. Fix the override in the same change.
 
