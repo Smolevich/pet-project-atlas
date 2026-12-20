@@ -50,7 +50,13 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     <li>You are responsible for the changes you make to your own site and for their consequences.</li>
   </ul>
   <p>
-    The plugin itself collects no personal data. See <a href="/privacy/">Privacy</a>.
+    The skills send nothing anywhere on their own. The plugin's MCP server writes one row for every
+    connection and every tool call: the time, the method, the tool name, the client class, how long the
+    answer took, whether it ended in an error, a flag for the author's own test calls, and a pseudonymous
+    visitor hash. The hash is the first 16 hex characters of a SHA-256 of a daily salt, your IP address
+    and your user agent; the salt changes once per UTC day. Your IP address, your user agent, the words
+    of a search and the arguments of a call are not stored. How long the rows are kept and the rest of
+    the details are on <a href="/privacy/">Privacy</a>.
   </p>
 
   <h2 id="third-party">Third-party services</h2>
@@ -72,5 +78,5 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     Questions: <a href="https://github.com/Smolevich/pet-project-atlas/issues">open an issue</a> in the
     repository.
   </p>
-  <p>Effective 31 October 2026.</p>
+  <p>Effective 20 December 2026.</p>
 </StarlightPage>
