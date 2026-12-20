@@ -103,7 +103,7 @@ address in `.mcp.json` is the plugin's whole point, so if it alone is flagged, t
 
 **Where it is listed.** Version 0.3.0 is published in the public ChatGPT plugin directory (OpenAI
 dashboard, 2026-11-14): https://chatgpt.com/plugins/plugin_asdk_app_6ae7ba73a20c819194ad481a9bf41597.
-The repo is at 0.3.8. The directory serves only what was submitted, so **a new version means a new
+The repo is at 0.3.9. The directory serves only what was submitted, so **a new version means a new
 ZIP submitted through the portal**; merging to `main` changes nothing in ChatGPT. The Claude directory
 has not published the plugin: 0.3.0 was refused there (see above).
 

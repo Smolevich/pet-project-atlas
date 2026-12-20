@@ -89,8 +89,14 @@ Each row gets exactly one atlas link. Route by symptom:
 
 | Finding | Page |
 |---|---|
-| Not fetchable, blocked, `noindex`, wrong canonical, JS-only body | Google does not see your site (atlas page `indexing/why-google-does-not-see-you`) |
+| Not fetchable, blocked, `noindex`, wrong canonical | Google does not see your site (atlas page `indexing/why-google-does-not-see-you`) |
 | Not submitted, no sitemap, stale addresses, only the home page indexed | Submit and verify (atlas page `indexing/submit-and-verify`) |
+| Text only after JavaScript, a second `title` or `description` after render, slow first paint on a single-page app | SPA and AI search: what to check (atlas page `geo/spa-and-ai-search`) |
+| Blocked by a firewall or CDN rule (403), or crawler hits that may be fakes | Real crawler or fake one (atlas page `geo/real-or-fake-crawlers`) |
+| Site sits behind Cloudflare and you do not know what the free plan blocks or caches | What Cloudflare's free plan gives a side project (atlas page `indexing/cloudflare-free`) |
+| Several own sites with no `sameAs` or links between them, entity not tied together | One person, many sites (atlas page `geo/one-person-many-sites`) |
+| A fix is live but the search result still shows the old page | Edited pages wait for their next crawl (atlas page `indexing/edited-pages-wait`) |
+| Cannot tell whether assistants name the site | Checking whether assistants name you (atlas page `geo/asking-the-assistants`) |
 | AI crawler blocked, or a published `llms.txt` gone stale | AI crawlers and llms.txt (atlas page `geo/llms-txt-and-crawlers`) |
 | Low citability, no JSON-LD, no `sameAs`, assistants cite competitors | Why AI answers cite someone else (atlas page `geo/citable-pages`) |
 | No impressions, pages target phrases nobody types, pages compete | What to write about (atlas page `content/keyword-clusters`) |

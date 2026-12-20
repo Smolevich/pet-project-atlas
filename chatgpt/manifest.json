@@ -77,7 +77,7 @@
     }
   },
   "publication": {
-    "release_notes": "Adds a read-only MCP server over the Pet Project Atlas with four tools: search_playbook, get_page, list_sections and checklist. The start, content-plan and report skills are unchanged.",
+    "release_notes": "The start skill now routes audit findings to six new atlas pages: single-page apps and AI search, fake crawlers, Cloudflare's free plan, sameAs across own sites, edited pages waiting for a recrawl, and checking whether assistants name you. The content-plan and report skills are unchanged.",
     "countries": [],
     "translations": {
       "ru-RU": {
