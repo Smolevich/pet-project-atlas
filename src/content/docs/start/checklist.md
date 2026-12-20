@@ -1,7 +1,7 @@
 ---
 title: The checklist
-description: Twenty-three items in the order that never wastes work, each one line with a link to the page that explains it.
-updated: 2026-08-12
+description: Twenty-eight items in the order that never wastes work, each one line with a link to the page that explains it.
+updated: 2026-12-20
 sources:
   - nginx access log, dataset 2026-07-19..2026-08-12, measured 2026-08-12
 ---
@@ -25,15 +25,19 @@ If a line makes you ask why, the answer is on the page it links to. I wrote the 
 - [ ] If Cloudflare is in front, name the job it does. Keep public pages outside Access and keep AI Search and Agent traffic allowed — [free Cloudflare plan](/indexing/cloudflare-free/)
 - [ ] Read `robots.txt`, then check `noindex` in the tag and in the header. No browser shows you the header — [blockers](/indexing/why-google-does-not-see-you/)
 - [ ] Point every canonical at its own page. Redirect URL variants to one form. Canonical is the tag that names the real URL of a page — [blockers](/indexing/why-google-does-not-see-you/)
+- [ ] On a single-page app (SPA), check that `curl` gets the text and not just "Loading...". Then count `title`, `description` and `canonical` in the browser after JavaScript has run: one of each. Two copies mean React drew the page again instead of hydrating the HTML already there — [SPA](/geo/spa-and-ai-search/)
 - [ ] Verify a domain property in Search Console and submit the sitemap once. Import the same property into Bing. A URL-prefix property covers only the form you typed — [submit](/indexing/submit-and-verify/)
 - [ ] Serve `User-agent: *` and `Allow: /`, and name an agent only to block it — [crawlers](/geo/llms-txt-and-crawlers/)
+- [ ] Treat a bot name in the User-Agent as unproven. If Cloudflare is in front, split the crawlers it verified from the rest, then block the unverified bot names with one WAF rule — a filter Cloudflare runs before the request reaches your server — [fake crawlers](/geo/real-or-fake-crawlers/)
 - [ ] Put a UTM value or deep-link equivalent on every outbound link, one value per venue, and store the source on first contact — [attribution](/analytics/attribution/)
 - [ ] Name the single action that counts as activation. Activation is what a user does that proves the product worked — [metrics](/analytics/what-to-measure/)
 - [ ] Put who, what, when, source, cost, client and outcome on every event row. Cost and source can only be written at insert time — [event rows](/analytics/product-metrics/)
 - [ ] Give each cluster exactly one URL, in a table you keep. A cluster is a set of wordings that want the same page — [clusters](/content/keyword-clusters/)
 - [ ] Write the first page in the four-block shape, answering its title up front. The blocks: problem, steps, what did not work, how to check — [page shape](/content/page-templates/)
 - [ ] Add JSON-LD with `sameAs` for your profiles and listings — a block of machine-readable facts about the page. Google documents it for the Knowledge Graph; for AI citation nobody has measured it — [citability](/geo/citable-pages/)
+- [ ] If you run more than one site, give yourself one `@id` on the main site and repeat the same `Person` with the same `sameAs` list on every other site. `sameAs` holds outside profiles only, never your own sites — [many sites](/geo/one-person-many-sites/)
 - [ ] Publish `llms.txt` only if you ship developer docs. Name only pages that exist. My log records 0 fetches by AI agents in 16 days — [crawlers](/geo/llms-txt-and-crawlers/)
+- [ ] Check whether ChatGPT, Claude and Perplexity name your site when asked about the problem it solves — [asking assistants](/geo/asking-the-assistants/)
 - [ ] Put the product's function into its platform name, in the audience's script. Platform search matches the name, not the description — [platform](/distribution/in-platform-visibility/)
 - [ ] Write the listing card once, then submit in small tagged batches — [catalogs](/distribution/catalogs/)
 - [ ] Answer questions where the shortlists get written, and say the product is yours. Never ask for upvotes — [communities](/distribution/communities/)
