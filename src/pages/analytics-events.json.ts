@@ -2,6 +2,11 @@ import type { APIRoute } from 'astro';
 import { getCollection, render } from 'astro:content';
 import { analyticsDictionary, questionsOf } from '../../scripts/lib/site-clicks.mjs';
 
+// Privacy and terms are components, not entries of the collection: their sections are read from the source.
+const LEGAL = import.meta.glob<string>(['./privacy.astro', './terms.astro', './ru/privacy.astro', './ru/terms.astro'], {
+  query: '?raw', import: 'default', eager: true,
+});
+
 // The click dictionary for the dashboard (analytics.smolevich.com): labels of the clicks the
 // visit counter records and the site's goal. Public: names of links, nothing about visitors.
 // Built from the pages, so a new page, section or question brings its label along; the Russian
@@ -17,6 +22,9 @@ export const GET: APIRoute = async () => {
     ['anchor.what-data-we-collect', 'Какие данные мы собираем'],
     ['anchor.kakie-dannye-my-sobiraem', 'Какие данные мы собираем'],
   ];
+  for (const [, source] of Object.entries(LEGAL).sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [, id, text] of source.matchAll(/<h[23] id="([^"]+)"[^>]*>([^<]+)</g)) targets.push([`anchor.${id}`, `Раздел «${text}»`]);
+  }
   for (const doc of docs) {
     targets.push([doc.id.split('/').at(-1)!, doc.data.title]);
     const { headings } = await render(doc);
