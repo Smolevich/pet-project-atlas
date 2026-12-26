@@ -190,8 +190,10 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     records where the visit came from (the referring site and the link's <code>utm_source</code> and
     <code>utm_medium</code>), the landing page and the page language; Cloudflare adds the country, and
     the browser family and device type are read from the browser's User-Agent, which itself is not
-    stored. It also records clicks on links to the plugin, to this repository's issues and to other
-    sites (their domain only), together with where the visit in that tab began. It stores no IP
+    stored. It also records clicks on the site's links and buttons and which questions are opened: the
+    page or section a link leads to, the name of the button or question, and for links to other sites
+    their domain only, together with where the visit in that tab began. What you type into the search
+    is not recorded. It stores no IP
     address, no cookie and no identifier, so two records cannot be tied to one person. The browser
     keeps, until the tab is closed, a note that the visit was counted and where it began
     (<code>sessionStorage</code>).
@@ -206,5 +208,5 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
     Questions: <a href="https://github.com/Smolevich/pet-project-atlas/issues">open an issue</a> in the
     repository. Source code: <a href="https://github.com/Smolevich/pet-project-atlas">github.com/Smolevich/pet-project-atlas</a>.
   </p>
-  <p>Last updated 20 December 2026.</p>
+  <p>Last updated 26 December 2026.</p>
 </StarlightPage>
