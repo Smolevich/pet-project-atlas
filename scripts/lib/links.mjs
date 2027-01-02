@@ -127,3 +127,24 @@ export function findOrphans(pages, expected, origin) {
   }
   return expected.filter((pathname) => !linked.has(pathname));
 }
+
+const attribute = (tag, name) => decodeAttribute(tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? '');
+
+/**
+ * Что не так с переключателем языка на странице. `expected` — ссылки на переводы, которые
+ * на ней обязаны быть: [{ href, lang }]. Каждый экземпляр (шапка, меню) проверяется сам.
+ */
+export function switcherProblems(html, expected) {
+  const menus = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<details[^>]*\sdata-lang-menu[^>]*>([\s\S]*?)<\/details>/g)];
+  if (!menus.length) return ['нет переключателя языка'];
+  const want = expected.map(({ href, lang }) => `${href} hreflang=${lang} lang=${lang}`).sort().join('; ');
+  return menus.flatMap(([, menu]) => {
+    const items = [...menu.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => item);
+    const got = [...menu.matchAll(/<a\s[^>]*>/g)]
+      .map(([tag]) => `${attribute(tag, 'href')} hreflang=${attribute(tag, 'hreflang')} lang=${attribute(tag, 'lang')}`)
+      .sort()
+      .join('; ');
+    const problems = items.some((item) => !item.trim()) ? ['пустой пункт в переключателе'] : [];
+    return got === want ? problems : [...problems, `ссылки [${got}], ожидались [${want}]`];
+  });
+}

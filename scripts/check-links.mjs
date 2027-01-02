@@ -8,7 +8,8 @@
  */
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { extractAnchorHrefs, extractHrefs, extractIds, findBrokenAnchors, findBrokenLinks, findOrphans } from './lib/links.mjs';
+import { originalPath, russianPath } from './lib/locales.mjs';
+import { extractAnchorHrefs, extractHrefs, extractIds, findBrokenAnchors, findBrokenLinks, findOrphans, switcherProblems } from './lib/links.mjs';
 
 async function walk(dir, base = dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -49,8 +50,10 @@ async function main() {
   const scanned = files.filter((name) => name.endsWith('.html') && name !== '404.html');
 
   const pages = [];
+  const htmlByPath = new Map();
   for (const file of scanned) {
     const html = await readFile(path.join(dist, file), 'utf8');
+    htmlByPath.set(pathnameOf(file), html);
     pages.push({
       pathname: pathnameOf(file),
       hrefs: extractHrefs(html),
@@ -84,9 +87,23 @@ async function main() {
     console.error(`${pathname}: в карте сайта, но по ссылкам <a> с главной не дойти`);
   }
 
+  // Карта сайта перечисляет только написанные страницы, поэтому перевод есть ровно там, где он в ней.
+  const written = new Set(listed);
+  htmlByPath.set('/404/', await readFile(path.join(dist, '404.html'), 'utf8'));
+  let switcher = 0;
+  for (const [pathname, html] of htmlByPath) {
+    const russian = pathname.startsWith('/ru/');
+    const target = russian ? originalPath(pathname) : russianPath(pathname);
+    const expected = written.has(target) ? [{ href: target, lang: russian ? 'en' : 'ru' }] : [];
+    for (const problem of switcherProblems(html, expected)) {
+      console.error(`${pathname}: ${problem}`);
+      switcher += 1;
+    }
+  }
+
   const total = pages.reduce((sum, page) => sum + page.hrefs.length, 0);
-  const problems = broken.length + brokenAnchors.length + orphans.length;
-  console.log(`Страниц: ${pages.length}. Ссылок: ${total}. Битых: ${broken.length + brokenAnchors.length}. Без входящих: ${orphans.length}.`);
+  const problems = broken.length + brokenAnchors.length + orphans.length + switcher;
+  console.log(`Страниц: ${pages.length}. Ссылок: ${total}. Битых: ${broken.length + brokenAnchors.length}. Без входящих: ${orphans.length}. Ошибок переключателя: ${switcher}.`);
   process.exit(problems ? 1 : 0);
 }
 

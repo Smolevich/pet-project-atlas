@@ -8,7 +8,7 @@ import {
   findBrokenLinks,
   internalPath,
 } from './links.mjs';
-import { extractAnchorHrefs, findOrphans } from './links.mjs';
+import { extractAnchorHrefs, findOrphans, switcherProblems } from './links.mjs';
 
 const ORIGIN = 'https://atlas.smolevich.com';
 const at = (href, from = '/') => internalPath(href, { origin: ORIGIN, from });
@@ -122,4 +122,19 @@ test('a page linked only from <link> in head or from itself counts as having no 
     page('/ru/', '<a href="/ru/">сам на себя</a>'),
   ];
   assert.deepEqual(findOrphans(pages, ['/geo/', '/ru/'], 'https://example.com'), ['/ru/']);
+});
+
+const RU_LINK = [{ href: '/ru/geo/', lang: 'ru' }];
+const menu = (items) => `<details class="x" data-lang-menu><ul>${items}</ul></details>`;
+const GOOD = menu('<li><span aria-current="true">English</span></li><li><a href="/ru/geo/" hreflang="ru" lang="ru">Русский</a></li>');
+
+test('a page must carry the link to its own translation with hreflang and lang', () => {
+  assert.deepEqual(switcherProblems(GOOD, RU_LINK), []);
+  assert.equal(switcherProblems('<a href="/ru/geo/">x</a>', RU_LINK).length, 1);
+  assert.equal(switcherProblems(GOOD.replace('hreflang="ru"', 'hreflang="en"'), RU_LINK).length, 1);
+  assert.equal(switcherProblems(`<!-- ${GOOD} -->`, RU_LINK).length, 1);
+});
+
+test('a switcher without a translation has no empty item', () => {
+  assert.equal(switcherProblems(menu('<li><span>English</span></li><li></li>'), []).length, 1);
 });

@@ -11,3 +11,5 @@
 - A language the page is not written in gets no item, so no link leads to a missing page (the 404 page shows only its own).
 - The switches are now counted as clicks, under their own names.
 - `check:links` fails when a sitemap page cannot be reached by links from the home page.
+- The query and the anchor are added to a link at the moment it is used; the served `href` stays clean.
+- Every built page is checked for its own links to its translations.

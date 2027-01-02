@@ -17,6 +17,8 @@ const links = languageLinks({
   written,
 });
 const current = links.find((link) => link.current);
+// A language with nothing to open gets no item at all, so a screen reader announces no empty ones.
+const items = links.filter((link) => link.current || link.href);
 ---
 
 {
@@ -30,18 +32,16 @@ const current = links.find((link) => link.current);
           <Icon name="down-caret" class="icon caret" />
         </summary>
         <ul>
-          {links.map((link) => (
+          {items.map((link) => (
             <li>
               {link.href ? (
                 <a href={link.href} hreflang={link.lang} lang={link.lang} data-analytics-name={`language-${link.lang.toLowerCase()}`}>
                   {link.label}
                 </a>
               ) : (
-                link.current && (
-                  <span aria-current="true" lang={link.lang}>
-                    {link.label}
-                  </span>
-                )
+                <span aria-current="true" lang={link.lang}>
+                  {link.label}
+                </span>
               )}
             </li>
           ))}
@@ -52,9 +52,12 @@ const current = links.find((link) => link.current);
 }
 
 <script>
+  import { keepLocation } from '../../scripts/lib/keep-location.mjs';
+
   // What a native <select> does by itself: closes on Escape, on a click elsewhere and when focus leaves.
   class LanguageMenu extends HTMLElement {
     connectedCallback() {
+      keepLocation(this, window.location);
       const menu = this.querySelector('details');
       if (!menu) return;
       const close = () => (menu.open = false);
