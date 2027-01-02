@@ -123,3 +123,16 @@ export function pointAtOriginal(head) {
     return { ...tag, attrs: { ...tag.attrs, [key]: url.href } };
   });
 }
+
+/**
+ * Пункты переключателя языка. href есть только там, куда есть что открыть: у языка,
+ * на котором эта страница написана, кроме текущего.
+ * `locales` — из конфига Starlight, корневая локаль под ключом 'root'.
+ */
+export function languageLinks({ locales, current, pathname, written }) {
+  return Object.entries(locales).map(([code, { label, lang }]) => {
+    const isCurrent = code === (current ?? 'root');
+    const target = code === RU ? russianPath(pathname) : originalPath(pathname);
+    return { label, lang, current: isCurrent, href: !isCurrent && written.has(target) ? target : null };
+  });
+}

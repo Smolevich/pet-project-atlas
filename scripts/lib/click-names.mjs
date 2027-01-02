@@ -14,8 +14,15 @@ export const BUTTONS = [
 ];
 
 export const BLOCKS = [
+  ['[data-lang-menu] > summary', 'language', 'Выбор языка'],
   ['.sidebar summary', 'menu-group', 'Группа в меню'],
   ['#starlight__on-this-page--mobile', 'page-contents', 'Содержание страницы'],
+];
+
+/** The switcher's links carry these names in the markup. */
+export const LANGUAGES = [
+  ['language-en', 'Язык: английский'],
+  ['language-ru', 'Язык: русский'],
 ];
 
 /** Russian headings make percent-encoded anchors that the counter would cut to noise. */

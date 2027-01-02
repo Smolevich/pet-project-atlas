@@ -103,3 +103,27 @@ export function findBrokenAnchors(pages, origin) {
   }
   return broken;
 }
+
+/** href обычных ссылок: <link> из head поисковик переходом не считает. */
+export function extractAnchorHrefs(html) {
+  return [...html.matchAll(/<a\s[^>]*?(?<=\s)href=["']([^"']*)["']/gi)].map((match) => decodeAttribute(match[1]));
+}
+
+/**
+ * Пути из `expected`, до которых не дойти по ссылкам с главной. Ссылка со страницы,
+ * на которую саму никто не ведёт, не в счёт: обходчик её не увидит.
+ */
+export function findOrphans(pages, expected, origin) {
+  const byPath = new Map(pages.map((page) => [page.pathname, page]));
+  const linked = new Set();
+  const queue = ['/'];
+  for (const from of queue) {
+    for (const href of byPath.get(from)?.anchors ?? []) {
+      const target = internalPath(href, { origin, from });
+      if (!target || target === from || linked.has(target)) continue;
+      linked.add(target);
+      queue.push(target);
+    }
+  }
+  return expected.filter((pathname) => !linked.has(pathname));
+}

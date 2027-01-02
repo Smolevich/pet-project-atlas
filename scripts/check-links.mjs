@@ -8,7 +8,7 @@
  */
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { extractHrefs, extractIds, findBrokenAnchors, findBrokenLinks } from './lib/links.mjs';
+import { extractAnchorHrefs, extractHrefs, extractIds, findBrokenAnchors, findBrokenLinks, findOrphans } from './lib/links.mjs';
 
 async function walk(dir, base = dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -54,6 +54,7 @@ async function main() {
     pages.push({
       pathname: pathnameOf(file),
       hrefs: extractHrefs(html),
+      anchors: extractAnchorHrefs(html),
       ids: extractIds(html),
     });
   }
@@ -68,9 +69,24 @@ async function main() {
     console.error(`${link.from}: ссылка ${link.href} ведёт на отсутствующий якорь ${link.target}`);
   }
 
+  const sitemaps = files.filter((name) => /^sitemap-\d+\.xml$/.test(name));
+  const listed = [];
+  for (const file of sitemaps) {
+    const xml = await readFile(path.join(dist, file), 'utf8');
+    listed.push(...[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, loc]) => new URL(loc).pathname));
+  }
+  if (!listed.length) {
+    console.error(`${dist}: карта сайта пуста, проверять входящие ссылки не по чему.`);
+    process.exit(1);
+  }
+  const orphans = findOrphans(pages, listed, origin);
+  for (const pathname of orphans) {
+    console.error(`${pathname}: в карте сайта, но по ссылкам <a> с главной не дойти`);
+  }
+
   const total = pages.reduce((sum, page) => sum + page.hrefs.length, 0);
-  const problems = broken.length + brokenAnchors.length;
-  console.log(`Страниц: ${pages.length}. Ссылок: ${total}. Битых: ${problems}.`);
+  const problems = broken.length + brokenAnchors.length + orphans.length;
+  console.log(`Страниц: ${pages.length}. Ссылок: ${total}. Битых: ${broken.length + brokenAnchors.length}. Без входящих: ${orphans.length}.`);
   process.exit(problems ? 1 : 0);
 }
 

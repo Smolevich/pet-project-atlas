@@ -8,6 +8,7 @@ import {
   findBrokenLinks,
   internalPath,
 } from './links.mjs';
+import { extractAnchorHrefs, findOrphans } from './links.mjs';
 
 const ORIGIN = 'https://atlas.smolevich.com';
 const at = (href, from = '/') => internalPath(href, { origin: ORIGIN, from });
@@ -106,4 +107,19 @@ test('fragment файла и внешняя ссылка не считаются
     ids: [],
   }];
   assert.deepEqual(findBrokenAnchors(pages, ORIGIN), []);
+});
+
+test('pages that link only each other, unreachable from the home page, are orphans', () => {
+  const page = (pathname, html) => ({ pathname, anchors: extractAnchorHrefs(html) });
+  const pages = [page('/', ''), page('/ru/', '<a href="/ru/geo/">x</a>'), page('/ru/geo/', '<a href="/ru/">x</a>')];
+  assert.deepEqual(findOrphans(pages, ['/ru/', '/ru/geo/'], 'https://example.com'), ['/ru/', '/ru/geo/']);
+});
+
+test('a page linked only from <link> in head or from itself counts as having no inbound link', () => {
+  const page = (pathname, html) => ({ pathname, anchors: extractAnchorHrefs(html) });
+  const pages = [
+    page('/', '<link rel="alternate" hreflang="ru" href="https://example.com/ru/"><a href="/geo/">x</a>'),
+    page('/ru/', '<a href="/ru/">сам на себя</a>'),
+  ];
+  assert.deepEqual(findOrphans(pages, ['/geo/', '/ru/'], 'https://example.com'), ['/ru/']);
 });
