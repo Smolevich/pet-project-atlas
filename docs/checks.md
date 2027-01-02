@@ -19,4 +19,4 @@ What each one guards:
 | `npm run lint:voice` | page shape, ban list, numbers without a source, sentences that ran away |
 | `npm run check:types` | Astro and content-collection types |
 | `npm run build` | mermaid rendering, MDX that does not compile, broken frontmatter |
-| `npm run check:links` | internal links and anchors against the built site |
+| `npm run check:links` | internal links, anchors and sitemap pages no link leads to, against the built site |

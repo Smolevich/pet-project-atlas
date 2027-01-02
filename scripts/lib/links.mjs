@@ -103,3 +103,48 @@ export function findBrokenAnchors(pages, origin) {
   }
   return broken;
 }
+
+/** href обычных ссылок: <link> из head поисковик переходом не считает. */
+export function extractAnchorHrefs(html) {
+  return [...html.matchAll(/<a\s[^>]*?(?<=\s)href=["']([^"']*)["']/gi)].map((match) => decodeAttribute(match[1]));
+}
+
+/**
+ * Пути из `expected`, до которых не дойти по ссылкам с главной. Ссылка со страницы,
+ * на которую саму никто не ведёт, не в счёт: обходчик её не увидит.
+ */
+export function findOrphans(pages, expected, origin) {
+  const byPath = new Map(pages.map((page) => [page.pathname, page]));
+  const linked = new Set();
+  const queue = ['/'];
+  for (const from of queue) {
+    for (const href of byPath.get(from)?.anchors ?? []) {
+      const target = internalPath(href, { origin, from });
+      if (!target || target === from || linked.has(target)) continue;
+      linked.add(target);
+      queue.push(target);
+    }
+  }
+  return expected.filter((pathname) => !linked.has(pathname));
+}
+
+const attribute = (tag, name) => decodeAttribute(tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? '');
+
+/**
+ * Что не так с переключателем языка на странице. `expected` — ссылки на переводы, которые
+ * на ней обязаны быть: [{ href, lang }]. Каждый экземпляр (шапка, меню) проверяется сам.
+ */
+export function switcherProblems(html, expected) {
+  const menus = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<details[^>]*\sdata-lang-menu[^>]*>([\s\S]*?)<\/details>/g)];
+  if (!menus.length) return ['нет переключателя языка'];
+  const want = expected.map(({ href, lang }) => `${href} hreflang=${lang} lang=${lang}`).sort().join('; ');
+  return menus.flatMap(([, menu]) => {
+    const items = [...menu.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => item);
+    const got = [...menu.matchAll(/<a\s[^>]*>/g)]
+      .map(([tag]) => `${attribute(tag, 'href')} hreflang=${attribute(tag, 'hreflang')} lang=${attribute(tag, 'lang')}`)
+      .sort()
+      .join('; ');
+    const problems = items.some((item) => !item.trim()) ? ['пустой пункт в переключателе'] : [];
+    return got === want ? problems : [...problems, `ссылки [${got}], ожидались [${want}]`];
+  });
+}

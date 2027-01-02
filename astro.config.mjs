@@ -71,6 +71,7 @@ export default defineConfig({
       components: {
         Head: './src/components/Head.astro',
         Footer: './src/components/Footer.astro',
+        LanguageSelect: './src/components/LanguageSelect.astro',
         FallbackContentNotice: './src/components/FallbackContentNotice.astro',
       },
       routeMiddleware: './src/routeData.ts',

@@ -8,6 +8,7 @@ import {
   findBrokenLinks,
   internalPath,
 } from './links.mjs';
+import { extractAnchorHrefs, findOrphans, switcherProblems } from './links.mjs';
 
 const ORIGIN = 'https://atlas.smolevich.com';
 const at = (href, from = '/') => internalPath(href, { origin: ORIGIN, from });
@@ -106,4 +107,34 @@ test('fragment файла и внешняя ссылка не считаются
     ids: [],
   }];
   assert.deepEqual(findBrokenAnchors(pages, ORIGIN), []);
+});
+
+test('pages that link only each other, unreachable from the home page, are orphans', () => {
+  const page = (pathname, html) => ({ pathname, anchors: extractAnchorHrefs(html) });
+  const pages = [page('/', ''), page('/ru/', '<a href="/ru/geo/">x</a>'), page('/ru/geo/', '<a href="/ru/">x</a>')];
+  assert.deepEqual(findOrphans(pages, ['/ru/', '/ru/geo/'], 'https://example.com'), ['/ru/', '/ru/geo/']);
+});
+
+test('a page linked only from <link> in head or from itself counts as having no inbound link', () => {
+  const page = (pathname, html) => ({ pathname, anchors: extractAnchorHrefs(html) });
+  const pages = [
+    page('/', '<link rel="alternate" hreflang="ru" href="https://example.com/ru/"><a href="/geo/">x</a>'),
+    page('/ru/', '<a href="/ru/">сам на себя</a>'),
+  ];
+  assert.deepEqual(findOrphans(pages, ['/geo/', '/ru/'], 'https://example.com'), ['/ru/']);
+});
+
+const RU_LINK = [{ href: '/ru/geo/', lang: 'ru' }];
+const menu = (items) => `<details class="x" data-lang-menu><ul>${items}</ul></details>`;
+const GOOD = menu('<li><span aria-current="true">English</span></li><li><a href="/ru/geo/" hreflang="ru" lang="ru">Русский</a></li>');
+
+test('a page must carry the link to its own translation with hreflang and lang', () => {
+  assert.deepEqual(switcherProblems(GOOD, RU_LINK), []);
+  assert.equal(switcherProblems('<a href="/ru/geo/">x</a>', RU_LINK).length, 1);
+  assert.equal(switcherProblems(GOOD.replace('hreflang="ru"', 'hreflang="en"'), RU_LINK).length, 1);
+  assert.equal(switcherProblems(`<!-- ${GOOD} -->`, RU_LINK).length, 1);
+});
+
+test('a switcher without a translation has no empty item', () => {
+  assert.equal(switcherProblems(menu('<li><span>English</span></li><li></li>'), []).length, 1);
 });

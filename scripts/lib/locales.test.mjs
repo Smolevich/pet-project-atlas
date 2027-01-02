@@ -11,6 +11,7 @@ import {
   readDocFiles,
   russianPath,
   writtenTranslations,
+  languageLinks,
 } from './locales.mjs';
 
 const WRITTEN = new Set(['/ru/', '/ru/indexing/', '/ru/indexing/submit-and-verify/']);
@@ -170,4 +171,18 @@ test('у каждой страницы-компонента из src/pages ес�
     .filter((url) => !written.has(russianPath(url)));
 
   assert.deepEqual(missing, []);
+});
+
+const LOCALES = { root: { label: 'English', lang: 'en' }, ru: { label: 'Русский', lang: 'ru' } };
+const hrefs = (current, pathname, written) =>
+  languageLinks({ locales: LOCALES, current, pathname, written: new Set(written) }).map((link) => link.href);
+
+test('the switcher links the same page in the other language, not the current one', () => {
+  assert.deepEqual(hrefs(undefined, '/geo/', ['/geo/', '/ru/geo/']), [null, '/ru/geo/']);
+  assert.deepEqual(hrefs('ru', '/ru/geo/', ['/geo/', '/ru/geo/']), ['/geo/', null]);
+});
+
+test('the switcher has no link to a translation nobody wrote', () => {
+  assert.deepEqual(hrefs(undefined, '/geo/', ['/geo/']), [null, null]);
+  assert.deepEqual(hrefs('ru', '/ru/geo/', ['/geo/']), ['/geo/', null]);
 });

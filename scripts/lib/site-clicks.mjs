@@ -9,7 +9,7 @@
 // Links inside the site, buttons and opened questions are left to src/lib/all-clicks.ts. The
 // counter keeps a detail of up to 32 characters of [a-z0-9_.-].
 
-import { BLOCKS, BUTTONS, FOREIGN_ANCHOR, TOP } from './click-names.mjs';
+import { BLOCKS, BUTTONS, FOREIGN_ANCHOR, LANGUAGES, TOP } from './click-names.mjs';
 
 const REPO = '/smolevich/pet-project-atlas';
 
@@ -74,7 +74,7 @@ export function questionsOf(mdx) {
  *  @param {{ targets?: [string, string][], questions?: [string, string][] }} [content] */
 export function analyticsDictionary({ targets = [], questions = [] } = {}) {
   const details = (pairs) => Object.fromEntries(pairs.map(([name, label]) => [toDetail(name), label]));
-  const links = details([['home', 'Главная'], FOREIGN_ANCHOR, TOP, ...targets]);
+  const links = details([['home', 'Главная'], FOREIGN_ANCHOR, TOP, ...LANGUAGES, ...targets]);
   return {
     version: 1,
     goal: { label: 'Пошли за плагином' },

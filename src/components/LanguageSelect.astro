@@ -1,0 +1,175 @@
+---
+// Starlight's picker is a <select>: crawlers see no address in it. The same look, but the
+// options are ordinary links.
+import { getCollection } from 'astro:content';
+import { Icon } from '@astrojs/starlight/components';
+// @ts-expect-error Starlight publishes no types for its virtual modules.
+import config from 'virtual:starlight/user-config';
+import { docUrlPath, languageLinks } from '../../scripts/lib/locales.mjs';
+
+// Russian route data exists for every English page; only written files count as translations.
+const PAGE_FILES = Object.keys(import.meta.glob('../pages/**/*.astro')).map((file) => file.replace('../pages/', ''));
+const written = new Set([...(await getCollection('docs')).map((entry) => entry.id), ...PAGE_FILES].map(docUrlPath));
+const links = languageLinks({
+  locales: config.locales,
+  current: Astro.locals.starlightRoute.locale,
+  pathname: Astro.url.pathname,
+  written,
+});
+const current = links.find((link) => link.current);
+// A language with nothing to open gets no item at all, so a screen reader announces no empty ones.
+const items = links.filter((link) => link.current || link.href);
+---
+
+{
+  config.isMultilingual && (
+    <starlight-lang-select>
+      <details class="lang-menu" data-lang-menu>
+        <summary>
+          <Icon name="translate" class="icon label-icon" />
+          <span class="sr-only">{Astro.locals.t('languageSelect.accessibleLabel')}: </span>
+          <span class="value">{current?.label}</span>
+          <Icon name="down-caret" class="icon caret" />
+        </summary>
+        <ul>
+          {items.map((link) => (
+            <li>
+              {link.href ? (
+                <a href={link.href} hreflang={link.lang} lang={link.lang} data-analytics-name={`language-${link.lang.toLowerCase()}`}>
+                  {link.label}
+                </a>
+              ) : (
+                <span aria-current="true" lang={link.lang}>
+                  {link.label}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </starlight-lang-select>
+  )
+}
+
+<script>
+  import { keepLocation } from '../../scripts/lib/keep-location.mjs';
+
+  // What a native <select> does by itself: closes on Escape, on a click elsewhere and when focus leaves.
+  class LanguageMenu extends HTMLElement {
+    connectedCallback() {
+      keepLocation(this, window.location);
+      const menu = this.querySelector('details');
+      if (!menu) return;
+      const close = () => (menu.open = false);
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target as Node)) close();
+      });
+      menu.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !menu.open) return;
+        // Escape also closes the mobile menu around the switcher.
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+        menu.querySelector('summary')?.focus();
+      });
+      menu.addEventListener('focusout', (e) => {
+        if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) close();
+      });
+      // A page restored by the Back button would come back with the list open.
+      window.addEventListener('pageshow', close);
+    }
+  }
+  customElements.define('starlight-lang-select', LanguageMenu);
+</script>
+
+<style>
+  .lang-menu {
+    position: relative;
+    color: var(--sl-color-gray-2);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: calc(7em + 1rem);
+    margin-inline: -0.5rem;
+    padding-block: 0.625rem;
+    padding-inline: 1.625rem 2rem;
+    list-style: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--sl-color-white);
+  }
+  .value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .icon {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .label-icon {
+    font-size: 0.875rem;
+    inset-inline-start: 0;
+  }
+  .caret {
+    font-size: 1.25rem;
+    inset-inline-end: 0;
+  }
+  ul {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 6px);
+    inset-inline-end: -0.5rem;
+    min-width: 10rem;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--sl-color-bg-nav);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    box-shadow: var(--sl-shadow-md);
+  }
+  /* At the bottom of the mobile menu there is room only above. */
+  :global(.mobile-preferences) ul {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  li > * {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 8px 14px 8px 12px;
+    border-radius: 8px;
+    color: var(--sl-color-gray-1);
+    font-size: 1rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible {
+    background: var(--sl-color-gray-6);
+  }
+  [aria-current] {
+    font-weight: 700;
+  }
+  [aria-current]::after {
+    content: '\2713';
+    color: var(--sl-color-text-accent);
+  }
+  @media (min-width: 50rem) {
+    summary {
+      font-size: var(--sl-text-sm);
+    }
+  }
+</style>
